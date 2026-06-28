@@ -1,0 +1,38 @@
+image:
+  repository: <YOUR_ECR_REPO>/log-anomaly-dashboard
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicaCount: 2
+
+kafka:
+  bootstrapServers: "kafka-bootstrap.kafka.svc.cluster.local:9092"
+
+service:
+  type: ClusterIP
+  port: 8080
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+ingress:
+  enabled: true
+  className: alb
+  host: anomaly-dashboard.example.com
+
+# NOTE: this Deployment is intentionally NOT managed by the KEDA ScaledObject -- the
+# dashboard is a stateless read replica of recent results and scales fine on simple
+# CPU-based HPA (or a fixed replica count) since its load is "how many people are
+# looking at the dashboard," not "how much Kafka lag is there." The component that
+# scales on consumer lag is the Spark streaming consumer (see helm/spark-streaming
+# and k8s/keda-scaledobject.yaml).
+horizontalPodAutoscaler:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70

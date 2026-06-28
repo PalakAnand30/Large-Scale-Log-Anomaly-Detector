@@ -1,0 +1,54 @@
+# Default values for the mlflow-server chart.
+# On EKS, override backendStore/artifactStore via -f production-values.yaml or --set
+# to point at RDS (Postgres) and S3 instead of the local-dev SQLite/PVC defaults.
+
+image:
+  repository: <YOUR_ECR_REPO>/log-anomaly-mlflow
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 5000
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+# Backend store: where MLflow keeps run/experiment metadata.
+# Local dev default: SQLite on a PersistentVolumeClaim.
+# Production (EKS) recommended: Postgres on RDS -- set backendStore.type to "postgres"
+# and fill in the connection string (store the password in a K8s Secret, not here).
+backendStore:
+  type: sqlite        # sqlite | postgres
+  sqlite:
+    pvcSize: 5Gi
+  postgres:
+    connectionStringSecretName: mlflow-db-credentials
+    connectionStringSecretKey: connection-string
+
+# Artifact store: where MLflow keeps logged model files.
+# Local dev default: same PVC as the backend store.
+# Production (EKS) recommended: S3 bucket, accessed via an IAM Role for Service
+# Account (IRSA) attached to the mlflow pod's ServiceAccount -- no static credentials.
+artifactStore:
+  type: local          # local | s3
+  s3:
+    bucket: ""
+    region: us-east-1
+
+serviceAccount:
+  create: true
+  annotations: {}
+    # eks.amazonaws.com/role-arn: arn:aws:iam::<ACCOUNT_ID>:role/mlflow-s3-access
+
+ingress:
+  enabled: false
+  className: alb
+  host: mlflow.example.com

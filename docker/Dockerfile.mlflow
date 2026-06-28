@@ -1,0 +1,14 @@
+# Phase 7 -- MLflow tracking server image.
+FROM python:3.11-slim
+
+RUN pip install --no-cache-dir mlflow==2.14.1
+
+RUN mkdir -p /mlflow/artifacts
+WORKDIR /mlflow
+
+EXPOSE 5000
+
+# Command is provided by docker-compose.yml / Helm values so backend-store-uri and
+# artifact-root can differ between local dev (SQLite + local disk) and EKS (RDS + S3)
+# without rebuilding the image.
+CMD ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000"]

@@ -1,0 +1,15 @@
+{{- if eq .Values.backendStore.type "sqlite" }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-mlflow-pvc
+  labels:
+    app: mlflow-server
+    release: {{ .Release.Name }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.backendStore.sqlite.pvcSize }}
+{{- end }}

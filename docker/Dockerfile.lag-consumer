@@ -1,0 +1,9 @@
+# Phase 8 -- lightweight lag-consumer image, the component KEDA actually autoscales.
+FROM python:3.11-slim
+
+WORKDIR /app
+RUN pip install --no-cache-dir kafka-python==2.0.2
+
+COPY ingestion/lag_consumer.py /app/lag_consumer.py
+
+CMD ["python3", "/app/lag_consumer.py"]

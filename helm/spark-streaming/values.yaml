@@ -1,0 +1,31 @@
+image:
+  repository: <YOUR_ECR_REPO>/log-anomaly-spark
+  tag: latest
+
+sparkVersion: "3.5.1"
+
+kafka:
+  bootstrapServers: "kafka-bootstrap.kafka.svc.cluster.local:9092"
+
+mlflow:
+  trackingUri: "http://mlflow-server-mlflow.mlflow.svc.cluster.local:5000"
+
+driver:
+  cores: 1
+  memory: "2g"
+  serviceAccount: spark-driver
+
+executor:
+  # initial executor count -- KEDA's ScaledObject (k8s/keda-scaledobject.yaml) targets
+  # this same SparkApplication's executor pool indirectly via the Spark dynamic
+  # allocation shuffle-tracking mechanism, OR more simply, by scaling a wrapper
+  # Deployment that requests new SparkApplication executor counts. See
+  # docs/EKS_DEPLOYMENT.md "Autoscaling model" section for the exact mechanism used.
+  instances: 2
+  cores: 1
+  memory: "2g"
+
+restartPolicy:
+  type: OnFailure
+  onFailureRetries: 3
+  onFailureRetryInterval: 10

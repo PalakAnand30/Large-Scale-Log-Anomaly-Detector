@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-mlflow
+  labels:
+    app: mlflow-server
+    release: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: mlflow-server
+      release: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: mlflow-server
+        release: {{ .Release.Name }}
+    spec:
+      serviceAccountName: {{ .Release.Name }}-mlflow
+      containers:
+        - name: mlflow
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 5000
+          {{- if eq .Values.backendStore.type "postgres" }}
+          env:
+            - name: BACKEND_STORE_URI
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.backendStore.postgres.connectionStringSecretName }}
+                  key: {{ .Values.backendStore.postgres.connectionStringSecretKey }}
+          {{- end }}
+          command: ["mlflow", "server"]
+          args:
+            - "--host=0.0.0.0"
+            - "--port=5000"
+            {{- if eq .Values.backendStore.type "sqlite" }}
+            - "--backend-store-uri=sqlite:////mlflow/data/mlflow.db"
+            {{- else }}
+            - "--backend-store-uri=$(BACKEND_STORE_URI)"
+            {{- end }}
+            {{- if eq .Values.artifactStore.type "s3" }}
+            - "--default-artifact-root=s3://{{ .Values.artifactStore.s3.bucket }}/artifacts"
+            {{- else }}
+            - "--default-artifact-root=/mlflow/data/artifacts"
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          {{- if eq .Values.backendStore.type "sqlite" }}
+          volumeMounts:
+            - name: mlflow-data
+              mountPath: /mlflow/data
+          {{- end }}
+      {{- if eq .Values.backendStore.type "sqlite" }}
+      volumes:
+        - name: mlflow-data
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-mlflow-pvc
+      {{- end }}

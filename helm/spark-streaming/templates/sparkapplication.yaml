@@ -1,0 +1,54 @@
+apiVersion: sparkoperator.k8s.io/v1beta2
+kind: SparkApplication
+metadata:
+  name: {{ .Release.Name }}-streaming-infer
+  labels:
+    app: log-anomaly-streaming
+    release: {{ .Release.Name }}
+spec:
+  type: Python
+  pythonVersion: "3"
+  mode: cluster
+  image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+  imagePullPolicy: Always
+  mainApplicationFile: local:///app/streaming_inference/streaming_pipeline_infer.py
+  sparkVersion: "{{ .Values.sparkVersion }}"
+
+  sparkConf:
+    "spark.sql.shuffle.partitions": "6"
+    "spark.jars.packages": "org.apache.spark:spark-sql-kafka-0-10_2.12:{{ .Values.sparkVersion }}"
+
+  driver:
+    cores: {{ .Values.driver.cores }}
+    memory: {{ .Values.driver.memory }}
+    serviceAccount: {{ .Values.driver.serviceAccount }}
+    env:
+      - name: KAFKA_BOOTSTRAP_SERVERS
+        value: {{ .Values.kafka.bootstrapServers | quote }}
+      - name: RAW_LOGS_TOPIC
+        value: "raw-logs-validated"
+      - name: MLFLOW_TRACKING_URI
+        value: {{ .Values.mlflow.trackingUri | quote }}
+    labels:
+      app: log-anomaly-streaming
+      role: driver
+
+  executor:
+    cores: {{ .Values.executor.cores }}
+    instances: {{ .Values.executor.instances }}
+    memory: {{ .Values.executor.memory }}
+    env:
+      - name: KAFKA_BOOTSTRAP_SERVERS
+        value: {{ .Values.kafka.bootstrapServers | quote }}
+      - name: RAW_LOGS_TOPIC
+        value: "raw-logs-validated"
+      - name: MLFLOW_TRACKING_URI
+        value: {{ .Values.mlflow.trackingUri | quote }}
+    labels:
+      app: log-anomaly-streaming
+      role: executor
+
+  restartPolicy:
+    type: {{ .Values.restartPolicy.type }}
+    onFailureRetries: {{ .Values.restartPolicy.onFailureRetries }}
+    onFailureRetryInterval: {{ .Values.restartPolicy.onFailureRetryInterval }}

@@ -1,0 +1,47 @@
+# Phase 8 -- the component KEDA's ScaledObject (keda-scaledobject.yaml) actually scales.
+#
+# A lightweight Kafka consumer that reads raw-logs and re-publishes a validated/
+# enriched copy to an internal topic ahead of Spark -- a common real-world pattern
+# (cheap fan-out/validation tier in front of an expensive Spark cluster) and a natural,
+# honest place to attach lag-based horizontal autoscaling, since unlike Spark's own
+# driver+executor model, this is a plain stateless Deployment that KEDA can scale
+# replica-by-replica in the way it was designed for.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: log-anomaly-lag-consumer
+  namespace: log-anomaly
+  labels:
+    app: log-anomaly-lag-consumer
+spec:
+  replicas: 1   # KEDA's ScaledObject overrides this once active -- see keda-scaledobject.yaml
+  selector:
+    matchLabels:
+      app: log-anomaly-lag-consumer
+  template:
+    metadata:
+      labels:
+        app: log-anomaly-lag-consumer
+    spec:
+      containers:
+        - name: lag-consumer
+          image: "<YOUR_ECR_REPO>/log-anomaly-lag-consumer:latest"
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka-bootstrap.kafka.svc.cluster.local:9092"
+            - name: CONSUMER_GROUP
+              value: "log-anomaly-consumers"
+            - name: SOURCE_TOPIC
+              value: "raw-logs"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          readinessProbe:
+            exec:
+              command: ["python3", "-c", "exit(0)"]
+            initialDelaySeconds: 5
+            periodSeconds: 10

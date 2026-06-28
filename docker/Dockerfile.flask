@@ -1,0 +1,17 @@
+# Phase 7 -- Flask dashboard image.
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY dashboard/requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+
+COPY dashboard/app.py /app/app.py
+
+EXPOSE 8080
+
+# Use gunicorn in production instead of Flask's dev server, with a thread worker so
+# the background Kafka-consuming thread (started at import time in app.py) keeps
+# running alongside request handling.
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "4", \
+     "--timeout", "60", "app:app"]
