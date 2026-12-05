@@ -13,6 +13,7 @@ executor pool isn't a plain Deployment KEDA can scale by replica count the way t
 service is. This tier IS a plain stateless Deployment, so it's the correct, literal
 target for KEDA's Kafka consumer-lag scaler.
 """
+
 import json
 import logging
 import os
@@ -27,7 +28,15 @@ CONSUMER_GROUP = os.environ.get("CONSUMER_GROUP", "log-anomaly-consumers")
 SOURCE_TOPIC = os.environ.get("SOURCE_TOPIC", "raw-logs")
 SINK_TOPIC = os.environ.get("SINK_TOPIC", "raw-logs-validated")
 
-REQUIRED_FIELDS = {"timestamp", "service", "level", "status_code", "latency_ms", "message", "template_id"}
+REQUIRED_FIELDS = {
+    "timestamp",
+    "service",
+    "level",
+    "status_code",
+    "latency_ms",
+    "message",
+    "template_id",
+}
 
 
 def is_valid_log_event(event: dict) -> bool:
@@ -56,7 +65,9 @@ def run():
         value_serializer=lambda v: json.dumps(v).encode("utf-8"),
     )
 
-    logger.info(f"Consuming '{SOURCE_TOPIC}' (group={CONSUMER_GROUP}), republishing valid events to '{SINK_TOPIC}'")
+    logger.info(
+        f"Consuming '{SOURCE_TOPIC}' (group={CONSUMER_GROUP}), republishing valid events to '{SINK_TOPIC}'"
+    )
 
     n_processed, n_dropped = 0, 0
     for message in consumer:

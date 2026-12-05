@@ -18,6 +18,7 @@ Run with:
         --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 \
         training/train_ensemble.py --input feature_engineering/data/raw_logs/synthetic_logs.jsonl
 """
+
 import logging
 import os
 import pathlib
@@ -25,16 +26,20 @@ import sys
 
 import mlflow
 import mlflow.spark
-from pyspark.ml.classification import LogisticRegression, RandomForestClassifier, GBTClassifier
+from pyspark.ml.classification import GBTClassifier, LogisticRegression, RandomForestClassifier
 from pyspark.ml.evaluation import BinaryClassificationEvaluator, MulticlassClassificationEvaluator
-from pyspark.sql import SparkSession, DataFrame
+from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from feature_engineering.features import (  # noqa: E402
-    RAW_LOG_SCHEMA, parse_raw_logs, compute_windowed_features,
-    assemble_feature_vector, FEATURE_COLUMNS,
+    FEATURE_COLUMNS,
+    RAW_LOG_SCHEMA,
+    assemble_feature_vector,
+    compute_windowed_features,
+    parse_raw_logs,
 )
+from feature_engineering.spark import local_spark_session  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
 logger = logging.getLogger("train_ensemble")
@@ -45,12 +50,7 @@ MODEL_REGISTRY_NAME = "log-anomaly-ensemble"
 
 
 def build_spark_session() -> SparkSession:
-    return (
-        SparkSession.builder
-        .appName("log-anomaly-train-ensemble")
-        .config("spark.sql.shuffle.partitions", "6")
-        .getOrCreate()
-    )
+    return local_spark_session("log-anomaly-train-ensemble")
 
 
 def load_and_featurize(spark: SparkSession, input_path: str) -> DataFrame:
@@ -70,9 +70,15 @@ def evaluate_predictions(predictions: DataFrame, prediction_col: str = "predicti
     )
     auc = binary_evaluator.evaluate(predictions)
 
-    multi_evaluator = MulticlassClassificationEvaluator(labelCol="label", predictionCol=prediction_col)
-    precision = multi_evaluator.setMetricName("precisionByLabel").setMetricLabel(1.0).evaluate(predictions)
-    recall = multi_evaluator.setMetricName("recallByLabel").setMetricLabel(1.0).evaluate(predictions)
+    multi_evaluator = MulticlassClassificationEvaluator(
+        labelCol="label", predictionCol=prediction_col
+    )
+    precision = (
+        multi_evaluator.setMetricName("precisionByLabel").setMetricLabel(1.0).evaluate(predictions)
+    )
+    recall = (
+        multi_evaluator.setMetricName("recallByLabel").setMetricLabel(1.0).evaluate(predictions)
+    )
     f1 = multi_evaluator.setMetricName("f1").evaluate(predictions)
 
     return {"auc": auc, "precision": precision, "recall": recall, "f1": f1}
@@ -91,8 +97,10 @@ def train_base_model(model_name: str, estimator, train_df: DataFrame, test_df: D
             mlflow.log_metric(metric_name, value)
         mlflow.spark.log_model(fitted, artifact_path=f"model_{model_name}")
 
-        logger.info(f"[{model_name}] precision={metrics['precision']:.4f} recall={metrics['recall']:.4f} "
-                    f"f1={metrics['f1']:.4f} auc={metrics['auc']:.4f}")
+        logger.info(
+            f"[{model_name}] precision={metrics['precision']:.4f} recall={metrics['recall']:.4f} "
+            f"f1={metrics['f1']:.4f} auc={metrics['auc']:.4f}"
+        )
 
     return fitted, predictions, metrics
 
@@ -104,10 +112,8 @@ def soft_vote_ensemble(predictions_list: list[DataFrame], spark: SparkSession) -
 
     indexed = []
     for i, df in enumerate(predictions_list):
-        idx_df = (
-            df
-            .withColumn("row_id", F.monotonically_increasing_id())
-            .select("row_id", "label", F.col("probability").alias(f"prob_{i}"))
+        idx_df = df.withColumn("row_id", F.monotonically_increasing_id()).select(
+            "row_id", "label", F.col("probability").alias(f"prob_{i}")
         )
         indexed.append(idx_df)
 
@@ -125,7 +131,9 @@ def soft_vote_ensemble(predictions_list: list[DataFrame], spark: SparkSession) -
         "ensemble_score",
         sum(F.col(c) for c in pos_prob_cols) / float(len(pos_prob_cols)),
     )
-    combined = combined.withColumn("ensemble_prediction", (F.col("ensemble_score") >= 0.5).cast("double"))
+    combined = combined.withColumn(
+        "ensemble_prediction", (F.col("ensemble_score") >= 0.5).cast("double")
+    )
     return combined
 
 
@@ -150,7 +158,9 @@ def main(input_path: str):
 
     n_total = feature_df.count()
     n_positive = feature_df.filter(F.col("label") == 1).count()
-    logger.info(f"Dataset: {n_total} windows, {n_positive} ({100 * n_positive / n_total:.1f}%) labeled anomalous")
+    logger.info(
+        f"Dataset: {n_total} windows, {n_positive} ({100 * n_positive / n_total:.1f}%) labeled anomalous"
+    )
 
     train_df, test_df = feature_df.randomSplit([0.8, 0.2], seed=42)
     train_df.cache()
@@ -162,10 +172,16 @@ def main(input_path: str):
         mlflow.log_param("feature_columns", ",".join(FEATURE_COLUMNS))
 
         lr = LogisticRegression(featuresCol="features", labelCol="label", maxIter=50)
-        rf = RandomForestClassifier(featuresCol="features", labelCol="label", numTrees=100, maxDepth=8, seed=42)
-        gbt = GBTClassifier(featuresCol="features", labelCol="label", maxIter=50, maxDepth=5, seed=42)
+        rf = RandomForestClassifier(
+            featuresCol="features", labelCol="label", numTrees=100, maxDepth=8, seed=42
+        )
+        gbt = GBTClassifier(
+            featuresCol="features", labelCol="label", maxIter=50, maxDepth=5, seed=42
+        )
 
-        lr_model, lr_preds, lr_metrics = train_base_model("logistic_regression", lr, train_df, test_df)
+        lr_model, lr_preds, lr_metrics = train_base_model(
+            "logistic_regression", lr, train_df, test_df
+        )
         rf_model, rf_preds, rf_metrics = train_base_model("random_forest", rf, train_df, test_df)
         gbt_model, gbt_preds, gbt_metrics = train_base_model("gbt", gbt, train_df, test_df)
 
@@ -189,9 +205,11 @@ def main(input_path: str):
         # We register all three component models plus log which one is the best solo
         # performer, so Phase 5 can load all three and vote exactly as done here.
         best_solo = max(
-            [("logistic_regression", lr_model, lr_metrics),
-             ("random_forest", rf_model, rf_metrics),
-             ("gbt", gbt_model, gbt_metrics)],
+            [
+                ("logistic_regression", lr_model, lr_metrics),
+                ("random_forest", rf_model, rf_metrics),
+                ("gbt", gbt_model, gbt_metrics),
+            ],
             key=lambda t: t[2]["f1"],
         )
         mlflow.log_param("best_solo_model", best_solo[0])
@@ -217,7 +235,9 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description="Train log anomaly ensemble model")
-    parser.add_argument("--input", type=str, required=True, help="Path to JSONL log dataset (Phase 2 output)")
+    parser.add_argument(
+        "--input", type=str, required=True, help="Path to JSONL log dataset (Phase 2 output)"
+    )
     args = parser.parse_args()
 
     main(args.input)

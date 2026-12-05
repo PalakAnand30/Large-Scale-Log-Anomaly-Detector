@@ -14,6 +14,7 @@ Run with:
         --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 \
         streaming_inference/streaming_pipeline.py --mode verify
 """
+
 import logging
 import os
 import pathlib
@@ -23,7 +24,12 @@ from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from feature_engineering.features import RAW_LOG_SCHEMA, parse_raw_logs, compute_windowed_features  # noqa: E402
+from feature_engineering.features import (  # noqa: E402
+    RAW_LOG_SCHEMA,
+    compute_windowed_features,
+    parse_raw_logs,
+)
+from feature_engineering.spark import local_spark_session  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
 logger = logging.getLogger("streaming_pipeline_verify")
@@ -33,20 +39,14 @@ RAW_LOGS_TOPIC = os.environ.get("RAW_LOGS_TOPIC", "raw-logs")
 
 
 def build_spark_session(app_name: str = "log-anomaly-streaming-verify") -> SparkSession:
-    return (
-        SparkSession.builder
-        .appName(app_name)
-        .config("spark.sql.shuffle.partitions", "6")  # matches raw-logs topic partition count
-        .getOrCreate()
-    )
+    return local_spark_session(app_name)
 
 
 def read_raw_logs_stream(spark: SparkSession):
     """Reads the raw-logs Kafka topic and parses the JSON value column into structured
     columns matching RAW_LOG_SCHEMA."""
     raw_stream = (
-        spark.readStream
-        .format("kafka")
+        spark.readStream.format("kafka")
         .option("kafka.bootstrap.servers", KAFKA_BOOTSTRAP_SERVERS)
         .option("subscribe", RAW_LOGS_TOPIC)
         .option("startingOffsets", "latest")
@@ -54,8 +54,7 @@ def read_raw_logs_stream(spark: SparkSession):
     )
 
     parsed = (
-        raw_stream
-        .select(F.col("value").cast("string").alias("json_value"))
+        raw_stream.select(F.col("value").cast("string").alias("json_value"))
         .select(F.from_json(F.col("json_value"), RAW_LOG_SCHEMA).alias("data"))
         .select("data.*")
     )
@@ -72,14 +71,20 @@ def main():
     windowed_features = compute_windowed_features(parsed_logs)
 
     query = (
-        windowed_features
-        .select(
-            "window_start", "window_end", "service", "request_count", "error_rate",
-            "avg_latency_ms", "p95_latency_ms", "distinct_template_count",
-            "rare_template_count", "rare_template_rate", "status_5xx_rate", "label",
+        windowed_features.select(
+            "window_start",
+            "window_end",
+            "service",
+            "request_count",
+            "error_rate",
+            "avg_latency_ms",
+            "p95_latency_ms",
+            "distinct_template_count",
+            "rare_template_count",
+            "rare_template_rate",
+            "label",
         )
-        .writeStream
-        .outputMode("update")
+        .writeStream.outputMode("update")
         .format("console")
         .option("truncate", "false")
         .trigger(processingTime="10 seconds")

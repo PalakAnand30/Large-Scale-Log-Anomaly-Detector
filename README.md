@@ -1,5 +1,9 @@
 # Large-Scale Log Anomaly Detector
 
+> Current checkpoint: setup and offline dataset work is governed by `LOG_ANOMALY_SPEC.md`.
+> Use [the local setup runbook](docs/PHASE_A.md) and [repository audit](docs/AUDIT.md).
+> The legacy quick start and deployment descriptions below have not been verified end to end.
+
 Real-time log anomaly detection pipeline: Kafka → Spark Structured Streaming →
 Spark MLlib ensemble model (tracked in MLflow) → Flask dashboard, deployable locally
 via Docker Compose or to production on Amazon EKS via Helm + KEDA.

@@ -1,0 +1,86 @@
+{
+  "phase": "A",
+  "dataset": {
+    "schema_version": 1,
+    "generator_version": 2,
+    "seed": 42,
+    "anomaly_probability": 0.002,
+    "generator_settings": {
+      "events_per_second": 2.0,
+      "start_time": "2025-01-01T00:00:00+00:00",
+      "transition_unit": "one tick per event",
+      "burst_duration_ticks_inclusive": [
+        20,
+        60
+      ],
+      "normal_error_probability": 0.02,
+      "error_burst_error_probability": 0.7,
+      "rare_burst_template_probability": 0.5,
+      "anomaly_types": [
+        "error_spike",
+        "latency_spike",
+        "rare_template_burst"
+      ]
+    },
+    "raw_file": "data/raw_logs/synthetic_logs.jsonl",
+    "feature_table": "data/window_features.parquet",
+    "event_count": 200000,
+    "normal_event_count": 186352,
+    "counts_per_anomaly_type": {
+      "error_spike": 5108,
+      "latency_spike": 4273,
+      "rare_template_burst": 4267
+    },
+    "bursts_per_anomaly_type": {
+      "error_spike": 129,
+      "latency_spike": 108,
+      "rare_template_burst": 109
+    },
+    "first_event_time": "2025-01-01T00:00:00+00:00",
+    "last_event_time": "2025-01-02T03:46:39.500000+00:00",
+    "sha256": "ec2d3bfb9f7da7bd35c6c9cafe271c153526e71810aa8b23e4288daed258f1fb",
+    "file_size_bytes": 54591295,
+    "number_of_windows": 50010,
+    "positive_windows": 7648,
+    "positive_rate": 0.15292941411717656,
+    "majority_positive_windows": 3292,
+    "majority_positive_rate": 0.06582683463307339,
+    "window_duration": "30 seconds",
+    "slide_duration": "10 seconds",
+    "label_definition": "positive if any event in the service/window has ground_truth_anomalous=true",
+    "majority_label_definition": "positive if at least 50% of events in the service/window are anomalous",
+    "feature_columns": [
+      "request_count",
+      "error_rate",
+      "avg_latency_ms",
+      "p95_latency_ms",
+      "distinct_template_count",
+      "rare_template_count",
+      "rare_template_rate"
+    ],
+    "spark_config": {
+      "master": "local[2]",
+      "driver_memory": "1g",
+      "executor_memory": "1g",
+      "shuffle_partitions": 4,
+      "timezone": "UTC"
+    },
+    "runtime": {
+      "python": "3.11.15",
+      "spark": "3.5.1",
+      "java": "17.0.17",
+      "architecture": "arm64"
+    },
+    "source_sha256": {
+      "ingestion/log_producer.py": "5947406f400c28d23893b80a3414b1bcad9707d964003f9ea94b3f8497677d0e",
+      "feature_engineering/features.py": "dce23b533da779c40337cfb0eb76f5e75f4911f9872086616349baf385f1f19b",
+      "feature_engineering/build_training_data.py": "1e9de13f1aa15ecea550fe7ad237f237fc200b36226601c53c5cb8aa9bf75f88"
+    },
+    "dependency_lock_sha256": "1833870914304da8c704e0f6823d9017ed1fb856c034a236ed8c439da92740e0"
+  },
+  "measured_seconds": {
+    "event_generation": 1.776968082995154,
+    "total_including_spark": 8.961417332990095
+  },
+  "evaluation_performed": false
+}

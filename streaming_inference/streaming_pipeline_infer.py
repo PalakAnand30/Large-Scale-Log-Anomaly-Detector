@@ -21,6 +21,7 @@ Run with:
         --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 \
         streaming_inference/streaming_pipeline_infer.py
 """
+
 import logging
 import os
 import pathlib
@@ -28,15 +29,18 @@ import sys
 
 import mlflow
 import mlflow.spark
-from pyspark.sql import SparkSession, DataFrame
+from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import StringType
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from feature_engineering.features import (  # noqa: E402
-    RAW_LOG_SCHEMA, parse_raw_logs, compute_windowed_features,
+    RAW_LOG_SCHEMA,
     assemble_feature_vector,
+    compute_windowed_features,
+    parse_raw_logs,
 )
+from feature_engineering.spark import local_spark_session  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
 logger = logging.getLogger("streaming_pipeline_infer")
@@ -51,12 +55,7 @@ ENSEMBLE_RUN_TAG_PARENT = "ensemble_training_run"  # run_name set in training/tr
 
 
 def build_spark_session() -> SparkSession:
-    return (
-        SparkSession.builder
-        .appName("log-anomaly-streaming-infer")
-        .config("spark.sql.shuffle.partitions", "6")
-        .getOrCreate()
-    )
+    return local_spark_session("log-anomaly-streaming-infer")
 
 
 def load_ensemble_components():
@@ -97,7 +96,9 @@ def load_ensemble_components():
             max_results=1,
         )
         if not child_runs:
-            raise RuntimeError(f"Could not find nested run for component model '{name}' under parent {parent_run_id}")
+            raise RuntimeError(
+                f"Could not find nested run for component model '{name}' under parent {parent_run_id}"
+            )
         child_run_id = child_runs[0].info.run_id
         model_uri = f"runs:/{child_run_id}/model_{name}"
         models[name] = mlflow.spark.load_model(model_uri)
@@ -108,16 +109,14 @@ def load_ensemble_components():
 
 def read_raw_logs_stream(spark: SparkSession) -> DataFrame:
     raw_stream = (
-        spark.readStream
-        .format("kafka")
+        spark.readStream.format("kafka")
         .option("kafka.bootstrap.servers", KAFKA_BOOTSTRAP_SERVERS)
         .option("subscribe", RAW_LOGS_TOPIC)
         .option("startingOffsets", "latest")
         .load()
     )
     parsed = (
-        raw_stream
-        .select(F.col("value").cast("string").alias("json_value"))
+        raw_stream.select(F.col("value").cast("string").alias("json_value"))
         .select(F.from_json(F.col("json_value"), RAW_LOG_SCHEMA).alias("data"))
         .select("data.*")
     )
@@ -165,31 +164,42 @@ def write_results_to_kafka(batch_df: DataFrame, epoch_id: int, models: dict, spa
         return
 
     output = (
-        scored
-        .select(
-            "window_start", "window_end", "service", "request_count", "error_rate",
-            "avg_latency_ms", "p95_latency_ms", "rare_template_count",
-            "anomaly_score", "is_anomaly",
+        scored.select(
+            "window_start",
+            "window_end",
+            "service",
+            "request_count",
+            "error_rate",
+            "avg_latency_ms",
+            "p95_latency_ms",
+            "rare_template_count",
+            "anomaly_score",
+            "is_anomaly",
         )
-        .withColumn(
-            "window_start_str", F.col("window_start").cast(StringType())
-        )
-        .withColumn(
-            "window_end_str", F.col("window_end").cast(StringType())
-        )
+        .withColumn("window_start_str", F.col("window_start").cast(StringType()))
+        .withColumn("window_end_str", F.col("window_end").cast(StringType()))
     )
 
     json_rows = output.select(
-        F.to_json(F.struct(
-            "window_start_str", "window_end_str", "service", "request_count", "error_rate",
-            "avg_latency_ms", "p95_latency_ms", "rare_template_count", "anomaly_score", "is_anomaly",
-        )).alias("value"),
+        F.to_json(
+            F.struct(
+                "window_start_str",
+                "window_end_str",
+                "service",
+                "request_count",
+                "error_rate",
+                "avg_latency_ms",
+                "p95_latency_ms",
+                "rare_template_count",
+                "anomaly_score",
+                "is_anomaly",
+            )
+        ).alias("value"),
         F.col("service").alias("key"),
     )
 
     (
-        json_rows.write
-        .format("kafka")
+        json_rows.write.format("kafka")
         .option("kafka.bootstrap.servers", KAFKA_BOOTSTRAP_SERVERS)
         .option("topic", ANOMALY_RESULTS_TOPIC)
         .save()
@@ -197,7 +207,9 @@ def write_results_to_kafka(batch_df: DataFrame, epoch_id: int, models: dict, spa
 
     n_anomalies = output.filter(F.col("is_anomaly")).count()
     if n_anomalies > 0:
-        logger.warning(f"[epoch {epoch_id}] {n_anomalies} anomalous window(s) detected and published")
+        logger.warning(
+            f"[epoch {epoch_id}] {n_anomalies} anomalous window(s) detected and published"
+        )
     else:
         logger.info(f"[epoch {epoch_id}] batch scored, no anomalies")
 
@@ -209,14 +221,17 @@ def main():
     logger.info("Loading ensemble component models from MLflow...")
     models = load_ensemble_components()
 
-    logger.info(f"Subscribing to '{RAW_LOGS_TOPIC}', will publish results to '{ANOMALY_RESULTS_TOPIC}'")
+    logger.info(
+        f"Subscribing to '{RAW_LOGS_TOPIC}', will publish results to '{ANOMALY_RESULTS_TOPIC}'"
+    )
     parsed_logs = read_raw_logs_stream(spark)
     windowed_features = compute_windowed_features(parsed_logs)
 
     query = (
-        windowed_features.writeStream
-        .outputMode("update")
-        .foreachBatch(lambda batch_df, epoch_id: write_results_to_kafka(batch_df, epoch_id, models, spark))
+        windowed_features.writeStream.outputMode("update")
+        .foreachBatch(
+            lambda batch_df, epoch_id: write_results_to_kafka(batch_df, epoch_id, models, spark)
+        )
         .trigger(processingTime="10 seconds")
         .option("checkpointLocation", "/tmp/log-anomaly-checkpoints/infer")
         .start()

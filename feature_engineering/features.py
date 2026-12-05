@@ -13,21 +13,36 @@ silently, and the model would be scored against features it wasn't trained on. T
 Both Spark batch and Spark Structured Streaming DataFrames support the same
 `.groupBy(window(...)).agg(...)` API, so the same function works for both.
 """
+
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
-from pyspark.sql.types import StructType, StructField, StringType, IntegerType, BooleanType
+from pyspark.sql.types import (
+    BooleanType,
+    IntegerType,
+    LongType,
+    StringType,
+    StructField,
+    StructType,
+)
 
 # ---- Raw log schema (matches the JSON produced by ingestion/log_producer.py) ----
-RAW_LOG_SCHEMA = StructType([
-    StructField("timestamp", StringType(), nullable=False),
-    StructField("service", StringType(), nullable=False),
-    StructField("level", StringType(), nullable=False),
-    StructField("status_code", IntegerType(), nullable=False),
-    StructField("latency_ms", IntegerType(), nullable=False),
-    StructField("message", StringType(), nullable=False),
-    StructField("template_id", IntegerType(), nullable=False),
-    StructField("ground_truth_anomalous", BooleanType(), nullable=True),  # only present in synthetic/training data
-])
+RAW_LOG_SCHEMA = StructType(
+    [
+        StructField("event_id", LongType(), nullable=True),
+        StructField("anomaly_type", StringType(), nullable=True),
+        StructField("burst_id", LongType(), nullable=True),
+        StructField("timestamp", StringType(), nullable=False),
+        StructField("service", StringType(), nullable=False),
+        StructField("level", StringType(), nullable=False),
+        StructField("status_code", IntegerType(), nullable=False),
+        StructField("latency_ms", IntegerType(), nullable=False),
+        StructField("message", StringType(), nullable=False),
+        StructField("template_id", IntegerType(), nullable=False),
+        StructField(
+            "ground_truth_anomalous", BooleanType(), nullable=True
+        ),  # only present in synthetic/training data
+    ]
+)
 
 # Known "normal" template id range -- anything outside this range at inference time counts
 # toward the "rare/unseen template" feature. Mirrors ingestion/log_producer.py's ranges:
@@ -45,7 +60,6 @@ FEATURE_COLUMNS = [
     "distinct_template_count",
     "rare_template_count",
     "rare_template_rate",
-    "status_5xx_rate",
 ]
 
 
@@ -65,9 +79,10 @@ def compute_windowed_features(df: DataFrame, watermark: str = "1 minute") -> Dat
     For streaming DataFrames, a watermark is required to bound late-data state; for
     batch DataFrames, withWatermark is a harmless no-op.
     """
+    # collect_set is exact and supported in streaming, unlike countDistinct.
+    # State is bounded by the watermark and the synthetic generator template vocabulary.
     windowed = (
-        df
-        .withWatermark("event_time", watermark)
+        df.withWatermark("event_time", watermark)
         .groupBy(
             F.window(F.col("event_time"), WINDOW_DURATION, SLIDE_DURATION),
             F.col("service"),
@@ -77,13 +92,21 @@ def compute_windowed_features(df: DataFrame, watermark: str = "1 minute") -> Dat
             F.avg(F.when(F.col("status_code") >= 500, 1).otherwise(0)).alias("error_rate"),
             F.avg("latency_ms").alias("avg_latency_ms"),
             F.expr("percentile_approx(latency_ms, 0.95)").alias("p95_latency_ms"),
-            F.countDistinct("template_id").alias("distinct_template_count"),
-            F.sum(F.when(F.col("template_id") > KNOWN_NORMAL_TEMPLATE_MAX_ID + 100, 1).otherwise(0)).alias("rare_template_count"),
-            F.avg(F.when(F.col("status_code") >= 500, 1).otherwise(0)).alias("status_5xx_rate"),
+            F.size(F.collect_set("template_id")).alias("distinct_template_count"),
+            F.sum(
+                F.when(F.col("template_id") > KNOWN_NORMAL_TEMPLATE_MAX_ID + 100, 1).otherwise(0)
+            ).alias("rare_template_count"),
+            F.sum(F.coalesce(F.col("ground_truth_anomalous"), F.lit(False)).cast("int")).alias(
+                "anomalous_event_count"
+            ),
             # Ground truth is only meaningful for synthetic/offline data; null in real production streams.
-            F.max(F.coalesce(F.col("ground_truth_anomalous"), F.lit(False)).cast("int")).alias("label"),
+            F.max(F.coalesce(F.col("ground_truth_anomalous"), F.lit(False)).cast("int")).alias(
+                "label"
+            ),
         )
         .withColumn("rare_template_rate", F.col("rare_template_count") / F.col("request_count"))
+        .withColumn("anomaly_fraction", F.col("anomalous_event_count") / F.col("request_count"))
+        .withColumn("label_majority", (F.col("anomaly_fraction") >= 0.5).cast("int"))
         .withColumn("window_start", F.col("window.start"))
         .withColumn("window_end", F.col("window.end"))
         .drop("window")

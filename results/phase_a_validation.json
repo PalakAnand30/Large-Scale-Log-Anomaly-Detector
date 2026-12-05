@@ -1,0 +1,22 @@
+{
+  "phase": "A",
+  "tests": {
+    "tests": 18,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "test_seconds": 10.217,
+  "lint_output": "bash scripts/local_env.sh ruff check .\nAll checks passed!\nbash scripts/local_env.sh ruff format --check .\n14 files already formatted\n",
+  "independent_artifact_checks": {
+    "raw_event_count_and_type_counts": true,
+    "raw_sha256": true,
+    "source_sha256": true,
+    "dependency_lock_sha256": true,
+    "parquet_window_count_and_label_totals_via_pyarrow": true
+  },
+  "dataset_sha256": "ec2d3bfb9f7da7bd35c6c9cafe271c153526e71810aa8b23e4288daed258f1fb",
+  "training_performed": false,
+  "containers_started": false,
+  "cloud_commands_run": false
+}

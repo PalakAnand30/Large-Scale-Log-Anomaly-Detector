@@ -13,6 +13,7 @@ production version handling multi-pod horizontal scaling would back this with a 
 store (Redis, Postgres) so every replica sees the same data instead of each pod having
 its own private buffer. Called out explicitly here rather than silently glossed over.
 """
+
 import json
 import logging
 import os
@@ -91,12 +92,14 @@ def api_anomalies():
 
     total = len(windows)
     anomalous = sum(1 for w in windows if w.get("is_anomaly"))
-    return jsonify({
-        "total_windows": total,
-        "anomalous_windows": anomalous,
-        "anomaly_rate": (anomalous / total) if total > 0 else 0.0,
-        "windows": list(reversed(windows[-100:])),  # most recent first
-    })
+    return jsonify(
+        {
+            "total_windows": total,
+            "anomalous_windows": anomalous,
+            "anomaly_rate": (anomalous / total) if total > 0 else 0.0,
+            "windows": list(reversed(windows[-100:])),  # most recent first
+        }
+    )
 
 
 DASHBOARD_HTML = """
