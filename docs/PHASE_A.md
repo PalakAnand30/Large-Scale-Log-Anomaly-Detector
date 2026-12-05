@@ -11,7 +11,7 @@ make setup
 make lint
 make test
 make data
-make report
+bash scripts/local_env.sh python -m scripts.phase_a_report
 ```
 
 Setup uses the installed `uv` CLI, curl, tar and shasum. It creates `.venv/` with
@@ -32,10 +32,10 @@ These settings are recorded in `data/manifest.json`. Raw events live at
 `data/raw_logs/synthetic_logs.jsonl`; the service/window feature table is
 `data/window_features.parquet`. Both large outputs are git-ignored. The manifest
 and `results/phase_a_metrics.json` hold actual measured counts and timings.
-`make report` checks the raw SHA-256 against saved evidence and prints the results.
+`python -m scripts.phase_a_report` (through the local environment wrapper) checks the raw SHA-256 against saved evidence and prints the results.
 Regenerating the dataset overwrites these outputs; it never trains a model.
 
-`make test` saves `results/phase_a_tests.xml`. The suite uses small fixtures,
+`make test` now saves `results/phase_b_tests.xml`; the original Phase A XML is retained as historical evidence. The suite uses small fixtures,
 including a real file-backed Spark stream processed in multiple microbatches;
 Kafka is not needed. The live producer's event payloads are checked against the
 offline generator with a fake Kafka client, not a running broker. Spark binds
@@ -44,8 +44,8 @@ permission. No sandbox failure is treated as a passing test.
 
 Spark is limited to two local workers, 1 GiB configured driver/executor memory,
 four shuffle partitions and UTC. No containers are started, so none need stopping.
-`make train`, `make evaluate`, `make up` and `make stream-demo` deliberately fail
-until their later-phase implementations are authorized. `make down` is available
+`make train`, `make evaluate` and `make report` now run Phase B workflows.
+`make up` and `make stream-demo` remain gated until Phase C is authorized. `make down` is available
 for the project-local Compose stack, without removing persistent volumes.
 
 The default label is any anomalous event in a service/window. The feature table

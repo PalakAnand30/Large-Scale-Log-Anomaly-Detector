@@ -1,0 +1,261 @@
+{
+  "method": "deterministic reconstruction with original fit code and verified dataset; matches saved bounds/counts and exact validation/test row keys",
+  "scenarios": {
+    "chronological_any": {
+      "held_out_type": null,
+      "cohorts": {
+        "train": {
+          "rows": 29995,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 9180,
+            "latency_spike": 8307,
+            "rare_template_burst": 7212
+          },
+          "row_key_sha256": "b6f27fe3e400de8366449840c5486ccbdacd0c844f828824b1ccfc1b03407dde"
+        },
+        "validation": {
+          "rows": 9975,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 2847,
+            "latency_spike": 2298,
+            "rare_template_burst": 2493
+          },
+          "row_key_sha256": "75f95e35b42a8d385cc016b693461562f41450c2eabdbb6eea744fdeb3b27e36"
+        },
+        "test": {
+          "rows": 9990,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 3297,
+            "latency_spike": 2214,
+            "rare_template_burst": 3096
+          },
+          "row_key_sha256": "10f3942a8184aada3742839ba5a606c1d75f688470c75f58e15efe77d544dbb9"
+        }
+      }
+    },
+    "held_out_error_spike_any": {
+      "held_out_type": "error_spike",
+      "cohorts": {
+        "train": {
+          "rows": 28227,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 0,
+            "latency_spike": 8240,
+            "rare_template_burst": 7125
+          },
+          "row_key_sha256": "dc32f531377dc546e19059ecd699b39df54e0dfea56281b5f3c289a7fa5cdaa1"
+        },
+        "validation": {
+          "rows": 9457,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 0,
+            "latency_spike": 2244,
+            "rare_template_burst": 2493
+          },
+          "row_key_sha256": "75fb523e27d86f9723360494aee0402a2421d805fffbbf8dfec1061cb1755673"
+        },
+        "test": {
+          "rows": 9990,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 3297,
+            "latency_spike": 2214,
+            "rare_template_burst": 3096
+          },
+          "row_key_sha256": "10f3942a8184aada3742839ba5a606c1d75f688470c75f58e15efe77d544dbb9"
+        }
+      }
+    },
+    "held_out_latency_spike_any": {
+      "held_out_type": "latency_spike",
+      "cohorts": {
+        "train": {
+          "rows": 28458,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 9124,
+            "latency_spike": 0,
+            "rare_template_burst": 7146
+          },
+          "row_key_sha256": "1973dbeb898e598d44b31e315f7151e3fcb4344e498a76177e5a90ca571a0bda"
+        },
+        "validation": {
+          "rows": 9519,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 2794,
+            "latency_spike": 0,
+            "rare_template_burst": 2441
+          },
+          "row_key_sha256": "af0c2acc7841bfc01ad71e5c37abde9d3a8495aaaa2d7c592b33ce8f16aea97c"
+        },
+        "test": {
+          "rows": 9990,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 3297,
+            "latency_spike": 2214,
+            "rare_template_burst": 3096
+          },
+          "row_key_sha256": "10f3942a8184aada3742839ba5a606c1d75f688470c75f58e15efe77d544dbb9"
+        }
+      }
+    },
+    "held_out_rare_template_burst_any": {
+      "held_out_type": "rare_template_burst",
+      "cohorts": {
+        "train": {
+          "rows": 28628,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 9111,
+            "latency_spike": 8263,
+            "rare_template_burst": 0
+          },
+          "row_key_sha256": "9b17c25000130e5bc96ab3c66edd9ba66437ee178934315eef921e7ce46a3e12"
+        },
+        "validation": {
+          "rows": 9504,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 2847,
+            "latency_spike": 2252,
+            "rare_template_burst": 0
+          },
+          "row_key_sha256": "1356a832d476965186f74329641d5089bc17ff95a57d5ae28aee1314fa2ab9ba"
+        },
+        "test": {
+          "rows": 9990,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 3297,
+            "latency_spike": 2214,
+            "rare_template_burst": 3096
+          },
+          "row_key_sha256": "10f3942a8184aada3742839ba5a606c1d75f688470c75f58e15efe77d544dbb9"
+        }
+      }
+    },
+    "chronological_majority": {
+      "held_out_type": null,
+      "cohorts": {
+        "train": {
+          "rows": 29995,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 9180,
+            "latency_spike": 8307,
+            "rare_template_burst": 7212
+          },
+          "row_key_sha256": "b6f27fe3e400de8366449840c5486ccbdacd0c844f828824b1ccfc1b03407dde"
+        },
+        "validation": {
+          "rows": 9975,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 2847,
+            "latency_spike": 2298,
+            "rare_template_burst": 2493
+          },
+          "row_key_sha256": "75f95e35b42a8d385cc016b693461562f41450c2eabdbb6eea744fdeb3b27e36"
+        },
+        "test": {
+          "rows": 9990,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 3297,
+            "latency_spike": 2214,
+            "rare_template_burst": 3096
+          },
+          "row_key_sha256": "10f3942a8184aada3742839ba5a606c1d75f688470c75f58e15efe77d544dbb9"
+        }
+      }
+    },
+    "held_out_error_spike_majority": {
+      "held_out_type": "error_spike",
+      "cohorts": {
+        "train": {
+          "rows": 28227,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 0,
+            "latency_spike": 8240,
+            "rare_template_burst": 7125
+          },
+          "row_key_sha256": "dc32f531377dc546e19059ecd699b39df54e0dfea56281b5f3c289a7fa5cdaa1"
+        },
+        "validation": {
+          "rows": 9457,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 0,
+            "latency_spike": 2244,
+            "rare_template_burst": 2493
+          },
+          "row_key_sha256": "75fb523e27d86f9723360494aee0402a2421d805fffbbf8dfec1061cb1755673"
+        },
+        "test": {
+          "rows": 9990,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 3297,
+            "latency_spike": 2214,
+            "rare_template_burst": 3096
+          },
+          "row_key_sha256": "10f3942a8184aada3742839ba5a606c1d75f688470c75f58e15efe77d544dbb9"
+        }
+      }
+    },
+    "held_out_latency_spike_majority": {
+      "held_out_type": "latency_spike",
+      "cohorts": {
+        "train": {
+          "rows": 28458,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 9124,
+            "latency_spike": 0,
+            "rare_template_burst": 7146
+          },
+          "row_key_sha256": "1973dbeb898e598d44b31e315f7151e3fcb4344e498a76177e5a90ca571a0bda"
+        },
+        "validation": {
+          "rows": 9519,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 2794,
+            "latency_spike": 0,
+            "rare_template_burst": 2441
+          },
+          "row_key_sha256": "af0c2acc7841bfc01ad71e5c37abde9d3a8495aaaa2d7c592b33ce8f16aea97c"
+        },
+        "test": {
+          "rows": 9990,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 3297,
+            "latency_spike": 2214,
+            "rare_template_burst": 3096
+          },
+          "row_key_sha256": "10f3942a8184aada3742839ba5a606c1d75f688470c75f58e15efe77d544dbb9"
+        }
+      }
+    },
+    "held_out_rare_template_burst_majority": {
+      "held_out_type": "rare_template_burst",
+      "cohorts": {
+        "train": {
+          "rows": 28628,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 9111,
+            "latency_spike": 8263,
+            "rare_template_burst": 0
+          },
+          "row_key_sha256": "9b17c25000130e5bc96ab3c66edd9ba66437ee178934315eef921e7ce46a3e12"
+        },
+        "validation": {
+          "rows": 9504,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 2847,
+            "latency_spike": 2252,
+            "rare_template_burst": 0
+          },
+          "row_key_sha256": "1356a832d476965186f74329641d5089bc17ff95a57d5ae28aee1314fa2ab9ba"
+        },
+        "test": {
+          "rows": 9990,
+          "counts_of_anomalous_events_by_type_across_windows": {
+            "error_spike": 3297,
+            "latency_spike": 2214,
+            "rare_template_burst": 3096
+          },
+          "row_key_sha256": "10f3942a8184aada3742839ba5a606c1d75f688470c75f58e15efe77d544dbb9"
+        }
+      }
+    }
+  }
+}

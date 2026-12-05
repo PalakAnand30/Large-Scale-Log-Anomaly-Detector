@@ -1,243 +1,425 @@
-"""
-Phase 4 -- Train the ensemble anomaly classifier with Spark MLlib, tracked in MLflow.
+"""Phase B: fit on purged chronological splits and tune using validation only.
 
-Trains three base learners on the labeled windowed-feature dataset (built in Phase 2):
-  - Logistic Regression       (fast, linear baseline)
-  - Random Forest             (captures non-linear feature interactions)
-  - Gradient-Boosted Trees    (typically the strongest single learner here)
-
-Combines them via soft-voting (mean of predicted probabilities) into the final
-ensemble. Every base model AND the ensemble itself is logged to MLflow with its
-params, metrics (precision, recall, F1, AUC), and model artifact. The best-performing
-ensemble run is registered in the MLflow Model Registry and promoted to the
-"Production" alias so Phase 5's streaming job can load it by name+alias rather than a
-hardcoded run ID.
-
-Run with:
-    spark-submit \
-        --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 \
-        training/train_ensemble.py --input feature_engineering/data/raw_logs/synthetic_logs.jsonl
+`make train` includes both label definitions, each held-out type, and matched
+80/20 chronological vs legacy Spark randomSplit diagnostics. Everything is local.
 """
 
+import argparse
+import hashlib
+import json
 import logging
-import os
-import pathlib
-import sys
+import time
+from pathlib import Path
 
 import mlflow
+import mlflow.sklearn
 import mlflow.spark
+import numpy as np
+import pandas as pd
 from pyspark.ml.classification import GBTClassifier, LogisticRegression, RandomForestClassifier
-from pyspark.ml.evaluation import BinaryClassificationEvaluator, MulticlassClassificationEvaluator
-from pyspark.sql import DataFrame, SparkSession
-from pyspark.sql import functions as F
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from feature_engineering.features import (  # noqa: E402
-    FEATURE_COLUMNS,
-    RAW_LOG_SCHEMA,
-    assemble_feature_vector,
-    compute_windowed_features,
-    parse_raw_logs,
+from feature_engineering.features import FEATURE_COLUMNS
+from feature_engineering.spark import SPARK_CONFIG, local_spark_session
+from training.baselines import fit_baselines
+from training.data import ANOMALY_TYPES, load_evaluation_data
+from training.ensemble import collect_scores, log_voting_model, spark_input
+from training.metrics import choose_threshold, point_metrics
+from training.splits import (
+    chronological_split,
+    exclude_type,
+    split_summary,
+    temporal_overlap_summary,
 )
-from feature_engineering.spark import local_spark_session  # noqa: E402
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
-logger = logging.getLogger("train_ensemble")
-
-MLFLOW_TRACKING_URI = os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5000")
-MLFLOW_EXPERIMENT_NAME = "log-anomaly-detector"
-MODEL_REGISTRY_NAME = "log-anomaly-ensemble"
-
-
-def build_spark_session() -> SparkSession:
-    return local_spark_session("log-anomaly-train-ensemble")
-
-
-def load_and_featurize(spark: SparkSession, input_path: str) -> DataFrame:
-    """Loads the offline JSONL log dataset (Phase 2 output) and computes the same
-    windowed features used at inference time, via the shared feature_engineering module."""
-    raw = spark.read.schema(RAW_LOG_SCHEMA).json(input_path)
-    parsed = parse_raw_logs(raw)
-    # withWatermark is a harmless no-op on a batch DataFrame -- same function as streaming.
-    windowed = compute_windowed_features(parsed)
-    return windowed.na.drop(subset=FEATURE_COLUMNS + ["label"])
+LOGGER = logging.getLogger(__name__)
+SUPERVISED = ("logistic_regression", "random_forest", "gbt", "ensemble")
+BASELINES = (
+    "rule_error_rate",
+    "rule_p95_latency_ms",
+    "rule_rare_template_rate",
+    "rule_or",
+    "rolling_zscore",
+    "isolation_forest",
+)
 
 
-def evaluate_predictions(predictions: DataFrame, prediction_col: str = "prediction") -> dict:
-    """Computes precision, recall, F1, and AUC for a binary classification result."""
-    binary_evaluator = BinaryClassificationEvaluator(
-        labelCol="label", rawPredictionCol="probability", metricName="areaUnderROC"
-    )
-    auc = binary_evaluator.evaluate(predictions)
-
-    multi_evaluator = MulticlassClassificationEvaluator(
-        labelCol="label", predictionCol=prediction_col
-    )
-    precision = (
-        multi_evaluator.setMetricName("precisionByLabel").setMetricLabel(1.0).evaluate(predictions)
-    )
-    recall = (
-        multi_evaluator.setMetricName("recallByLabel").setMetricLabel(1.0).evaluate(predictions)
-    )
-    f1 = multi_evaluator.setMetricName("f1").evaluate(predictions)
-
-    return {"auc": auc, "precision": precision, "recall": recall, "f1": f1}
+def dump_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
 
 
-def train_base_model(model_name: str, estimator, train_df: DataFrame, test_df: DataFrame) -> tuple:
-    """Trains one base learner, logs it to MLflow as a nested run, and returns
-    (fitted_model, test_predictions, metrics)."""
-    with mlflow.start_run(run_name=model_name, nested=True):
-        mlflow.log_param("model_type", model_name)
-        fitted = estimator.fit(train_df)
-        predictions = fitted.transform(test_df)
-        metrics = evaluate_predictions(predictions)
+def estimators(smoke=False):
+    return {
+        "logistic_regression": LogisticRegression(maxIter=10 if smoke else 40, regParam=0.01),
+        "random_forest": RandomForestClassifier(
+            numTrees=5 if smoke else 50, maxDepth=3 if smoke else 6, seed=42
+        ),
+        "gbt": GBTClassifier(maxIter=3 if smoke else 30, maxDepth=2 if smoke else 3, seed=42),
+    }
 
-        for metric_name, value in metrics.items():
-            mlflow.log_metric(metric_name, value)
-        mlflow.spark.log_model(fitted, artifact_path=f"model_{model_name}")
 
-        logger.info(
-            f"[{model_name}] precision={metrics['precision']:.4f} recall={metrics['recall']:.4f} "
-            f"f1={metrics['f1']:.4f} auc={metrics['auc']:.4f}"
+def save_predictions(frame, scores, outputs, destination):
+    columns = [
+        "row_key",
+        "service",
+        "window_start",
+        "window_end",
+        "label",
+        "label_majority",
+        "burst_ids",
+        *[f"type_{kind}" for kind in ANOMALY_TYPES],
+    ]
+    prediction_frame = frame[columns].copy()
+    for name, values in scores.items():
+        prediction_frame[f"score_{name}"] = values
+        threshold = outputs[name]["threshold"]
+        prediction_frame[f"prediction_{name}"] = (
+            values > threshold if outputs[name]["operator"] == ">" else values >= threshold
         )
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    prediction_frame.to_parquet(destination, index=False)
+    return hashlib.sha256(destination.read_bytes()).hexdigest()
 
-    return fitted, predictions, metrics
 
-
-def soft_vote_ensemble(predictions_list: list[DataFrame], spark: SparkSession) -> DataFrame:
-    """Combines per-model probability columns via averaging (soft voting).
-    Each input DataFrame must share the same row identity -- we join on a synthetic
-    row index since Spark DataFrames have no inherent stable row ID."""
-
-    indexed = []
-    for i, df in enumerate(predictions_list):
-        idx_df = df.withColumn("row_id", F.monotonically_increasing_id()).select(
-            "row_id", "label", F.col("probability").alias(f"prob_{i}")
+def train_scenario(
+    spark, splits, label_col, scenario, output_dir, *, smoke=False, diagnostic=False
+):
+    started = time.perf_counter()
+    train = splits["train"]
+    validation = splits.get("validation")
+    test = splits["test"]
+    if train[label_col].nunique() != 2 or (not diagnostic and validation[label_col].nunique() != 2):
+        raise ValueError(f"{scenario}: both training and validation classes are required")
+    with mlflow.start_run(run_name=scenario, nested=True) as scenario_run:
+        mlflow.log_params(
+            {
+                "scenario": scenario,
+                "label_column": label_col,
+                "diagnostic_fixed_threshold": diagnostic,
+            }
         )
-        indexed.append(idx_df)
+        mlflow.log_dict(split_summary(splits), "split_summary.json")
+        data = spark_input(spark, train, label_col).cache()
+        data.count()
+        scoring_frame = test if diagnostic else pd.concat([validation, test])
+        scoring = spark_input(spark, scoring_frame, label_col).cache()
+        scoring.count()
+        models, model_meta, component_uris = {}, {}, {}
+        try:
+            for name, estimator in estimators(smoke).items():
+                LOGGER.info("%s: fitting %s on %s windows", scenario, name, len(train))
+                with mlflow.start_run(run_name=name, nested=True) as run:
+                    params = {
+                        param.name: value for param, value in estimator.extractParamMap().items()
+                    }
+                    mlflow.log_params(params)
+                    fitted = estimator.fit(data)
+                    info = mlflow.spark.log_model(
+                        fitted,
+                        artifact_path="model",
+                        pip_requirements=["pyspark==3.5.1", "mlflow==2.14.1", "setuptools==75.6.0"],
+                    )
+                    models[name] = fitted
+                    component_uris[name] = info.model_uri
+                    model_meta[name] = {
+                        "run_id": run.info.run_id,
+                        "artifact_uri": info.model_uri,
+                        "params": params,
+                    }
+            combined_scores = collect_scores(models, scoring, scoring_frame.row_key)
+        finally:
+            data.unpersist()
+            scoring.unpersist()
+        n_validation = 0 if diagnostic else len(validation)
+        outputs = {}
+        for name, values in combined_scores.items():
+            threshold = (
+                0.5
+                if diagnostic
+                else choose_threshold(validation[label_col], values[:n_validation])
+            )
+            outputs[name] = {
+                "threshold": threshold,
+                "operator": ">=",
+                "params": model_meta.get(name, {}).get("params", {}),
+                "validation_scores": values[:n_validation],
+                "test_scores": values[n_validation:],
+            }
+        if not diagnostic:
+            outputs.update(fit_baselines(splits, label_col))
+        for name, item in outputs.items():
+            if name not in model_meta:
+                with mlflow.start_run(run_name=name, nested=True) as run:
+                    artifact_uri = None
+                    if "model" in item:
+                        info = mlflow.sklearn.log_model(
+                            item["model"], "model", pip_requirements=["scikit-learn==1.9.1"]
+                        )
+                        artifact_uri = info.model_uri
+                    elif name == "ensemble":
+                        info = log_voting_model(component_uris, item["threshold"])
+                        artifact_uri = info.model_uri
+                    else:
+                        mlflow.log_dict(
+                            {"components": component_uris}
+                            if name == "ensemble"
+                            else item["params"],
+                            "model_specification.json",
+                        )
+                    model_meta[name] = {
+                        "run_id": run.info.run_id,
+                        "artifact_uri": artifact_uri,
+                        "params": item["params"],
+                    }
+            metadata = model_meta[name]
+            metadata.update(threshold=item["threshold"], operator=item["operator"])
+            if not diagnostic:
+                val_scores = item["validation_scores"]
+                val_predictions = (
+                    val_scores > item["threshold"]
+                    if item["operator"] == ">"
+                    else val_scores >= item["threshold"]
+                )
+                metadata["validation_metrics"] = point_metrics(
+                    validation[label_col], val_scores, val_predictions
+                )
+            with mlflow.start_run(run_id=metadata["run_id"], nested=True):
+                mlflow.log_param("decision_threshold", item["threshold"])
+                mlflow.log_param("threshold_operator", item["operator"])
+                mlflow.log_dict(item["params"], "configuration.json")
+                mlflow.set_tags({"phase": "B", "scenario": scenario, "label_column": label_col})
+                if not diagnostic:
+                    mlflow.log_metrics(
+                        {
+                            f"validation_{key}": value
+                            for key, value in metadata["validation_metrics"].items()
+                            if value is not None
+                        }
+                    )
+        prediction_file = output_dir / "predictions" / f"{scenario}.parquet"
+        sha256 = save_predictions(
+            test,
+            {name: item["test_scores"] for name, item in outputs.items()},
+            outputs,
+            prediction_file,
+        )
+        mlflow.log_artifact(str(prediction_file), "predictions")
+        if not diagnostic:
+            val_file = output_dir / "predictions" / f"{scenario}_validation.parquet"
+            save_predictions(
+                validation,
+                {name: item["validation_scores"] for name, item in outputs.items()},
+                outputs,
+                val_file,
+            )
+            mlflow.log_artifact(str(val_file), "predictions")
+        LOGGER.info("%s: completed in %.2fs", scenario, time.perf_counter() - started)
+        return {
+            "scenario_run_id": scenario_run.info.run_id,
+            "label_col": label_col,
+            "diagnostic": diagnostic,
+            "splits": split_summary(splits),
+            "train_test_temporal_overlap": temporal_overlap_summary(
+                splits["train"], splits["test"]
+            ),
+            "models": model_meta,
+            "predictions_file": str(prediction_file),
+            "predictions_sha256": sha256,
+            "fit_and_score_seconds": time.perf_counter() - started,
+        }
 
-    combined = indexed[0]
-    for other in indexed[1:]:
-        combined = combined.join(other.drop("label"), on="row_id")
 
-    # Extract P(anomaly)=probability[1] from each model's probability vector, average them.
-    get_pos_prob = F.udf(lambda v: float(v[1]), "double")
-    for i in range(len(predictions_list)):
-        combined = combined.withColumn(f"pos_prob_{i}", get_pos_prob(F.col(f"prob_{i}")))
-
-    pos_prob_cols = [f"pos_prob_{i}" for i in range(len(predictions_list))]
-    combined = combined.withColumn(
-        "ensemble_score",
-        sum(F.col(c) for c in pos_prob_cols) / float(len(pos_prob_cols)),
+def register_validated_candidate(primary, tracking_uri):
+    models = primary["models"]
+    best_baseline = max(BASELINES, key=lambda name: models[name]["validation_metrics"]["f1"])
+    best_model = max(SUPERVISED, key=lambda name: models[name]["validation_metrics"]["f1"])
+    baseline_f1 = models[best_baseline]["validation_metrics"]["f1"]
+    beats = models[best_model]["validation_metrics"]["f1"] > baseline_f1
+    candidate = best_model if beats else "ensemble"
+    model_uri = models["ensemble"]["artifact_uri"]
+    if candidate != "ensemble":
+        with mlflow.start_run(run_id=models[candidate]["run_id"], nested=True):
+            model_uri = log_voting_model(
+                {candidate: models[candidate]["artifact_uri"]},
+                models[candidate]["threshold"],
+                artifact_path="selected_model",
+            ).model_uri
+    registry_name = "log-anomaly-selected" if beats else "log-anomaly-ensemble"
+    alias = "validated" if beats else "ensemble"
+    version = mlflow.register_model(model_uri, registry_name)
+    client = mlflow.tracking.MlflowClient()
+    client.set_registered_model_alias(registry_name, alias, version.version)
+    client.set_model_version_tag(
+        registry_name, version.version, "beats_best_baseline_on_validation", str(beats)
     )
-    combined = combined.withColumn(
-        "ensemble_prediction", (F.col("ensemble_score") >= 0.5).cast("double")
-    )
-    return combined
+    comparison = {
+        "best_baseline": best_baseline,
+        "baseline_validation_f1": baseline_f1,
+        "best_ml_model": best_model,
+        "best_ml_validation_f1": models[best_model]["validation_metrics"]["f1"],
+        "ensemble_validation_f1": models["ensemble"]["validation_metrics"]["f1"],
+        "beats_best_baseline": beats,
+        "registered_model": candidate,
+        "registry_name": registry_name,
+        "registry_version": str(version.version),
+        "alias": alias,
+        "artifact_uri": model_uri,
+        "tracking_uri": tracking_uri,
+        "policy": "strict validation F1 improvement; otherwise register ensemble as a documented fallback",
+    }
+    # Verify registry lookup resolves to the real artifact, with expected threshold and scores.
+    sample = pd.read_parquet(primary["predictions_file"]).head(32)
+    comparison["roundtrip_sample_row_keys"] = sample.row_key.tolist()
+    return comparison
 
 
-def evaluate_ensemble(combined: DataFrame) -> dict:
-    from pyspark.ml.linalg import Vectors, VectorUDT
-
-    to_vector = F.udf(lambda p: Vectors.dense([1 - p, p]), VectorUDT())
-    scored = combined.withColumn("probability", to_vector(F.col("ensemble_score")))
-    return evaluate_predictions(scored, prediction_col="ensemble_prediction")
-
-
-def main(input_path: str):
-    mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
-    mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
-
-    spark = build_spark_session()
+def run_training(
+    manifest_path=Path("data/manifest.json"),
+    output_dir=Path("results"),
+    tracking_dir=Path("mlruns"),
+    *,
+    smoke=False,
+    resume=False,
+):
+    started = time.perf_counter()
+    tracking_uri = tracking_dir.resolve().as_uri()
+    mlflow.set_tracking_uri(tracking_uri)
+    mlflow.set_experiment("log-anomaly-detector-phase-b")
+    spark = local_spark_session("log-anomaly-phase-b")
     spark.sparkContext.setLogLevel("WARN")
+    try:
+        frame, bursts, manifest = load_evaluation_data(spark, manifest_path)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (output_dir / "predictions").mkdir(parents=True, exist_ok=True)
+        bursts.to_parquet(output_dir / "predictions" / "bursts.parquet", index=False)
+        chronological = chronological_split(frame)
+        scenarios = {}
+        for label_name, label_col in (("any", "label"), ("majority", "label_majority")):
+            scenarios[f"chronological_{label_name}"] = (chronological, label_col, False)
+            for kind in ANOMALY_TYPES:
+                scenarios[f"held_out_{kind}_{label_name}"] = (
+                    exclude_type(chronological, kind),
+                    label_col,
+                    False,
+                )
+        # Matched 80/20 controls distinguish split leakage from a different train size or tuning.
+        cut = pd.Timestamp(
+            np.sort(frame.window_start.unique())[int(frame.window_start.nunique() * 0.8)]
+        )
+        scenarios["leakage_chronological_80"] = (
+            {
+                "train": frame.loc[frame.window_end <= cut].copy(),
+                "test": frame.loc[frame.window_start >= cut + pd.Timedelta(seconds=30)].copy(),
+            },
+            "label",
+            True,
+        )
+        legacy_frame = spark_input(spark, frame).select("row_key")
+        old_train, old_test = legacy_frame.randomSplit([0.8, 0.2], seed=42)
+        train_keys = {row.row_key for row in old_train.collect()}
+        test_keys = {row.row_key for row in old_test.collect()}
+        scenarios["leakage_random_80"] = (
+            {
+                "train": frame.loc[frame.row_key.isin(train_keys)].copy(),
+                "test": frame.loc[frame.row_key.isin(test_keys)].copy(),
+            },
+            "label",
+            True,
+        )
+        path = output_dir / "training_runs.json"
+        evidence = (
+            json.loads(path.read_text())
+            if resume and path.exists()
+            else {
+                "schema_version": 1,
+                "complete": False,
+                "dataset": manifest,
+                "scenarios": {},
+                "smoke": smoke,
+                "tracking_uri": tracking_uri,
+                "spark_config": SPARK_CONFIG,
+            }
+        )
+        if evidence["dataset"]["sha256"] != manifest["sha256"] or evidence["smoke"] != smoke:
+            raise ValueError("resume settings do not match saved run")
+        with mlflow.start_run(
+            run_id=evidence.get("parent_run_id"), run_name="phase_b_offline_evaluation"
+        ) as parent:
+            evidence["parent_run_id"] = parent.info.run_id
+            mlflow.log_params(
+                {
+                    "dataset_sha256": manifest["sha256"],
+                    "feature_columns": ",".join(FEATURE_COLUMNS),
+                    "seed": 42,
+                    "gap_seconds": 30,
+                    "smoke": smoke,
+                }
+            )
+            for name, (splits, label_col, diagnostic) in scenarios.items():
+                if name not in evidence["scenarios"]:
+                    evidence["scenarios"][name] = train_scenario(
+                        spark,
+                        splits,
+                        label_col,
+                        name,
+                        output_dir,
+                        smoke=smoke,
+                        diagnostic=diagnostic,
+                    )
+                    dump_json(path, evidence)
+                    spark.sparkContext._jvm.java.lang.System.gc()
+            evidence["selection"] = register_validated_candidate(
+                evidence["scenarios"]["chronological_any"], tracking_uri
+            )
+            # Load the registered artifact and compare its actual output with saved scores.
+            registered = evidence["selection"]
+            selected = registered["registered_model"]
+            loaded = mlflow.pyfunc.load_model(
+                f"models:/{registered['registry_name']}@{registered['alias']}"
+            )
+            primary_test = scenarios["chronological_any"][0]["test"].head(32)
+            actual = loaded.predict(primary_test[FEATURE_COLUMNS].astype(float))
+            saved = pd.read_parquet(
+                evidence["scenarios"]["chronological_any"]["predictions_file"]
+            ).head(32)
+            np.testing.assert_allclose(
+                actual.anomaly_score, saved[f"score_{selected}"], rtol=1e-10, atol=1e-10
+            )
+            np.testing.assert_array_equal(actual.is_anomaly, saved[f"prediction_{selected}"])
+            registered["registry_prediction_roundtrip_verified"] = True
+            evidence["complete"] = True
+            evidence["measured_training_seconds"] = time.perf_counter() - started
+            evidence["source_sha256"] = {
+                str(p): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in sorted(Path("training").glob("*.py"))
+            }
+            evidence["dependency_lock_sha256"] = hashlib.sha256(
+                Path("uv.lock").read_bytes()
+            ).hexdigest()
+            dump_json(path, evidence)
+            mlflow.log_dict(registered, "validation_selection.json")
+        return evidence
+    finally:
+        spark.stop()
 
-    logger.info(f"Loading and featurizing dataset from {input_path}")
-    feature_df = load_and_featurize(spark, input_path)
-    feature_df = assemble_feature_vector(feature_df)
 
-    n_total = feature_df.count()
-    n_positive = feature_df.filter(F.col("label") == 1).count()
-    logger.info(
-        f"Dataset: {n_total} windows, {n_positive} ({100 * n_positive / n_total:.1f}%) labeled anomalous"
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", type=Path, default=Path("data/manifest.json"))
+    parser.add_argument("--output-dir", type=Path, default=Path("results"))
+    parser.add_argument("--tracking-dir", type=Path, default=Path("mlruns"))
+    parser.add_argument(
+        "--smoke", action="store_true", help="Tiny model sizes; never a headline result"
     )
-
-    train_df, test_df = feature_df.randomSplit([0.8, 0.2], seed=42)
-    train_df.cache()
-    test_df.cache()
-
-    with mlflow.start_run(run_name="ensemble_training_run") as parent_run:
-        mlflow.log_param("n_total_windows", n_total)
-        mlflow.log_param("n_positive_windows", n_positive)
-        mlflow.log_param("feature_columns", ",".join(FEATURE_COLUMNS))
-
-        lr = LogisticRegression(featuresCol="features", labelCol="label", maxIter=50)
-        rf = RandomForestClassifier(
-            featuresCol="features", labelCol="label", numTrees=100, maxDepth=8, seed=42
-        )
-        gbt = GBTClassifier(
-            featuresCol="features", labelCol="label", maxIter=50, maxDepth=5, seed=42
-        )
-
-        lr_model, lr_preds, lr_metrics = train_base_model(
-            "logistic_regression", lr, train_df, test_df
-        )
-        rf_model, rf_preds, rf_metrics = train_base_model("random_forest", rf, train_df, test_df)
-        gbt_model, gbt_preds, gbt_metrics = train_base_model("gbt", gbt, train_df, test_df)
-
-        logger.info("Combining base learners via soft voting...")
-        combined = soft_vote_ensemble([lr_preds, rf_preds, gbt_preds], spark)
-        ensemble_metrics = evaluate_ensemble(combined)
-
-        for metric_name, value in ensemble_metrics.items():
-            mlflow.log_metric(f"ensemble_{metric_name}", value)
-
-        logger.info(
-            f"[ENSEMBLE] precision={ensemble_metrics['precision']:.4f} "
-            f"recall={ensemble_metrics['recall']:.4f} f1={ensemble_metrics['f1']:.4f} "
-            f"auc={ensemble_metrics['auc']:.4f}"
-        )
-
-        # Register the strongest base model as a stand-in "ensemble model" artifact for
-        # serving simplicity (Spark ML doesn't have a native multi-model soft-vote
-        # Estimator to log as one artifact) -- the actual production scoring path
-        # (Phase 5) re-implements the same soft-vote logic across all three loaded models.
-        # We register all three component models plus log which one is the best solo
-        # performer, so Phase 5 can load all three and vote exactly as done here.
-        best_solo = max(
-            [
-                ("logistic_regression", lr_model, lr_metrics),
-                ("random_forest", rf_model, rf_metrics),
-                ("gbt", gbt_model, gbt_metrics),
-            ],
-            key=lambda t: t[2]["f1"],
-        )
-        mlflow.log_param("best_solo_model", best_solo[0])
-
-        model_uri = f"runs:/{parent_run.info.run_id}/model_{best_solo[0]}"
-        registered = mlflow.register_model(model_uri, MODEL_REGISTRY_NAME)
-        logger.info(f"Registered model '{MODEL_REGISTRY_NAME}' version {registered.version}")
-
-        client = mlflow.tracking.MlflowClient()
-        client.set_registered_model_alias(MODEL_REGISTRY_NAME, "production", registered.version)
-        logger.info(f"Promoted version {registered.version} to alias 'production'")
-
-        # Also log all three individual model run IDs as tags on the parent run, so
-        # Phase 5's streaming job knows exactly which three runs/models to load for voting.
-        mlflow.set_tag("lr_run_id", parent_run.info.run_id)
-        mlflow.set_tag("ensemble_components", "logistic_regression,random_forest,gbt")
-
-    logger.info("Training complete.")
-    return ensemble_metrics
+    parser.add_argument(
+        "--resume", action="store_true", help="Resume completed scenarios for identical settings"
+    )
+    args = parser.parse_args()
+    run_training(
+        args.manifest, args.output_dir, args.tracking_dir, smoke=args.smoke, resume=args.resume
+    )
 
 
 if __name__ == "__main__":
-    import argparse
-
-    parser = argparse.ArgumentParser(description="Train log anomaly ensemble model")
-    parser.add_argument(
-        "--input", type=str, required=True, help="Path to JSONL log dataset (Phase 2 output)"
-    )
-    args = parser.parse_args()
-
-    main(args.input)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
+    main()

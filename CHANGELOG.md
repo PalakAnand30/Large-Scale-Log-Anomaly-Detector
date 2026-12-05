@@ -1,5 +1,26 @@
 # Changelog
 
+## Phase B — 2026-12-05
+
+- Replaced random window splitting with train/validation/test temporal cohorts and
+  a full window-duration gap between actual interval boundaries.
+- Added validation-only threshold tuning, three feature rules, a combined OR rule,
+  causal per-service rolling z-scores and unsupervised Isolation Forest.
+- Retained Spark MLlib LR/RF/GBT and actual soft voting with stable keyed scoring.
+- Repeated all models/baselines with each anomaly type absent from training and
+  validation, under both any-event and majority labels.
+- Added anomaly-class precision/recall/F1, average precision, ROC-AUC, whole-time-block
+  bootstrap CIs, per-type results and explicitly offline burst detection delays.
+- Ran one legacy Spark randomSplit diagnostic against matched chronological fits;
+  preserved signed differences rather than presuming score inflation.
+- Fixed MLflow child-run artifact addressing and exported actual component models
+  in separately named directories to prevent artifact collisions. Verified native
+  artifacts, voting predictions with shuffled input, and registry predictions.
+- Saved all measured results, charts, threshold/run provenance and local MLflow runs;
+  enabled train/evaluate/report Make targets. Streaming targets remain gated.
+- Pinned direct scientific dependencies and pip in the lock; capped local numerical
+  thread pools. No containers, AWS resources or remote deployment were used.
+
 ## Phase A — 2026-12-05
 
 - Added pinned local Python/Java setup, dependency lock, Ruff, pytest and Make targets.

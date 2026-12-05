@@ -14,19 +14,20 @@ lint:
 	$(RUN) ruff format --check .
 test:
 	mkdir -p results
-	$(RUN) pytest --junitxml=results/phase_a_tests.xml
+	$(RUN) pytest --junitxml=results/phase_b_tests.xml
 
 data:
 	$(RUN) python -m feature_engineering.build_training_data --n-events $(N_EVENTS) --seed $(SEED) --anomaly-prob $(ANOMALY_PROB) --event-rate $(EVENT_RATE)
 
 # Later-phase entry points fail explicitly until implemented/authorized.
-train evaluate:
-	@echo 'Phase B is pending. Legacy training leaks overlapping windows; see docs/AUDIT.md.' >&2
-	@exit 2
+train:
+	$(RUN) python -m training.train_ensemble $(TRAIN_ARGS)
+evaluate:
+	$(RUN) python -m training.evaluate $(EVALUATE_ARGS)
 up stream-demo:
 	@echo 'Phase C is pending. No containers are started by Phase A targets.' >&2
 	@exit 2
 down:
 	$(COMPOSE) down
 report:
-	$(RUN) python -m scripts.phase_a_report
+	$(RUN) python -m training.report

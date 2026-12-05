@@ -17,3 +17,5 @@ spark-warehouse/
 metastore_db/
 derby.log
 results/logs/
+results/predictions/
+results/smoke/

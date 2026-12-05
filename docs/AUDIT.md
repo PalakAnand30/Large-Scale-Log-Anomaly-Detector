@@ -1,5 +1,11 @@
 # Phase A repository audit
 
+> Historical snapshot at the Phase A checkpoint. Phase B has since replaced the
+> legacy training/evaluation path, fixed splitting/metrics/row alignment/artifact
+> registration, and measured offline comparisons. See [the current runbook](PHASE_B.md)
+> and [saved results](../results/offline_report.md). Streaming/Docker and cloud
+> observations below remain deferred.
+
 Audit date: 2026-12-05. `LOG_ANOMALY_SPEC.md` is the current scope; the original
 implementation plan/runbook describe intentions, not evidence of deployment.
 All work in this phase runs on the local Mac. No AWS commands, remote Kubernetes
