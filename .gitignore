@@ -19,3 +19,4 @@ derby.log
 results/logs/
 results/predictions/
 results/smoke/
+results/streaming/

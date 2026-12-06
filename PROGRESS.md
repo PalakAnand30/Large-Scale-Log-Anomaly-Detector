@@ -1,128 +1,127 @@
 # Progress
 
-Last checkpoint: 2026-12-05 — **Phase B complete**. Stop here and wait for
-the user to say **"continue to Phase C"**. No push is authorized.
+Last checkpoint: 2026-12-06 — **Phase C complete**. Stop here and wait for
+the user to say **"continue to Phase D"**. Do not push unless explicitly asked.
 
-No AWS resources, remote Kubernetes commands or Docker services were used.
-All training, evaluation, MLflow tracking and model registration ran locally.
+No AWS resources, remote cluster deployment or cluster-tool installation occurred.
+The local Compose stack is stopped; Kafka/MLflow volumes and raw evidence are retained.
+This checkpoint is included in the conventional local Phase C commit.
 
 ## Phase checklist
 
-- [x] Phase A: setup audit, reproducible dataset, feature fixes and tests.
-- [x] Phase B: purged chronological splits and regression tests for temporal overlap.
-- [x] Validation-only tuning of single-feature/OR/rolling/Isolation Forest baselines.
-- [x] Spark MLlib LR/RF/GBT, keyed soft voting and validation-tuned thresholds.
-- [x] Each anomaly type excluded from both train and validation; all baselines repeated.
-- [x] Both any-event and at-least-half labels evaluated with separate fits/tuning.
-- [x] Test metrics, time-block bootstrap CIs, per-type metrics and offline detection delays.
-- [x] One legacy Spark randomSplit diagnostic and matched chronological controls.
-- [x] Real model artifacts/registry round trip, local MLflow logs, saved JSON and charts.
-- [x] Lint/tests, independent result checks, reconstructed split audit and local checkpoint.
-- [ ] Phase C: local Docker streaming run — not started.
-- [ ] Phase D: Kubernetes manifests validated locally — not started.
-- [ ] Phase E: evidence-backed README/CI/CV rewrite — not started.
+- [x] Phase A: setup, reproducible data, feature fixes, tests and audit (`af49e08`).
+- [x] Phase B: measured leakage-free offline evaluation (`99ecacb`).
+- [x] Phase C: bounded arm64 Docker stack and frozen MLflow models served end to end.
+- [x] Seeded paced primary stream, acknowledged inputs and independent window ground truth.
+- [x] Broker-timestamped latency/detection delay and exact-input batch replay.
+- [x] Predeclared local load stages, source lag and resource samples.
+- [x] Actual dashboard/MLflow screenshots and saved-data charts.
+- [x] Automated smoke checks, final lint/tests, independent verification and scoped shutdown.
+- [ ] Phase D: local manifest validation only — not started.
+- [ ] Phase E: full README/CI/CV rewrite — not started.
 
 ## Evidence and reproduction
 
-- Quantitative source: `results/offline_metrics.json`.
-- Generated tables: `results/offline_report.md`; figures: `results/charts/`.
-- Splits, settings, thresholds, validation metrics, run IDs and registration: `results/training_runs.json`.
-- Final checks: `results/phase_b_tests.xml`, `results/phase_b_validation.json`, `results/split_audit.json`.
-- Method, script inventory and commands: `docs/PHASE_B.md`.
-- `make train` fits all experiments; `make evaluate` uses saved predictions; `make report` regenerates output.
-- `make up` and `make stream-demo` remain gated until Phase C is authorized.
-- Large predictions/model artifacts are saved locally under ignored `results/predictions/` and `mlruns/`.
-  Their hashes/identities are recorded; each model/configuration and prediction file is also logged to MLflow.
-- The Phase A dataset, manifest and evidence are retained. Original checkpoint: `af49e08`.
-- Dataset SHA-256: `ec2d3bfb9f7da7bd35c6c9cafe271c153526e71810aa8b23e4288daed258f1fb`.
+- Current runbook and full fix/script inventory: `docs/PHASE_C.md`.
+- Measured report: `results/streaming_report.md`; full machine-readable evidence: `results/streaming_metrics.json`.
+- Validation/JUnit: `results/phase_c_validation.json`, `results/phase_c_tests.xml`.
+- Environment/model identity/shutdown: `results/docker_environment.json`, `results/serving_manifest.json`, `results/phase_c_shutdown.json`.
+- Screenshots: `docs/images/phase_c_dashboard.png`, `docs/images/phase_c_mlflow.png` (actual local services).
+- Plots: `results/charts/streaming_latency.png`, `results/charts/streaming_load_lag.png`.
+- Large actual payload/acknowledgement/result/lag/progress/resource files remain locally under ignored `results/streaming/`.
+- Primary evidence/report/screenshots were logged to local MLflow; model/measurement volumes were retained.
+- `make up` prepares frozen artifacts and starts this project; `make stream-demo` runs the automated smoke;
+  `make down` stops only this project and verifies it is stopped. The runbook gives the primary/load commands.
+- Phase B metrics/validation evidence remain unchanged. Its original fit lock is preserved as `results/phase_b_environment.lock`.
 
-## Design decisions and fixes
+## Integration decisions and fixes
 
-Train/validation/test use the first 60%/next 20%/last 20% of unique window starts,
-with windows purged at boundaries and an actual 30-second gap after the prior
-cohort ends. All services at the same timestamp stay together. Splitting occurs
-before any fitting. Main train/validation/test retained rows: 29995/9975/9990.
-LR maxIter=40/regParam=0.01; RF 50 trees/depth 6; GBT 30 iterations/depth 3;
-seed 42. These bounded settings were fixed before test inspection, not selected
-by test results. All decision thresholds maximize validation anomaly-class F1.
+Used digest-pinned Python 3.11.15/Java 17.0.17+10 and Kafka 3.7.2 arm64 bases, a hash-locked
+runtime export and checksum-pinned Kafka connector jars. The canonical build path is
+`docker/Dockerfile.runtime`; older standalone Dockerfiles are historical, not the tested stack.
+Docker uses explicit limits: Spark 2 GiB/2 CPUs (local[2], 1g driver/executor config),
+Kafka 1 GiB/1.5 CPUs (512 MiB heap), MLflow 768 MiB/1 CPU, dashboard 256 MiB/0.5 CPU,
+runner 1.5 GiB/2 CPUs; the short-lived bootstrap is capped at 512 MiB.
 
-A combined OR baseline prevents reliance only on weak individual feature rules.
-Rolling scores use prior observations per service, shifting before rolling;
-test history can update causally without labels. Isolation Forest is fitted
-without labels, with max_samples/configuration and threshold chosen on validation.
-Type holdouts remove every containing train/validation window, including
-normal-looking events during a burst. Per-type tests use pure target-type
-windows plus normal controls. Strict-label sensitivity refits/retunes the models.
+Frozen selected RF, actual LR/RF/GBT voting and Isolation Forest artifacts were imported
+into an HTTP-proxied local SQLite MLflow store. Fixed SQLAlchemy compatibility with a
+2.0.36 pin; no fitted model or validation threshold was changed. The selected native
+component identity/threshold is checked against the frozen ensemble/model manifest.
 
-PR-AUC is average precision; F1 uses positive anomaly class 1. CIs use 1,000
-resamples of 300-second non-overlapping blocks, keeping services together.
-Undefined AUCs are null and valid bootstrap counts are retained. Detection delay
-uses the first flagged containing window END, never a pre-burst window start.
-Misses are counted separately; this is an offline availability proxy.
+The shared feature function gained optional run grouping/timestamp metadata while
+preserving default offline features and the seven model columns. Serving emits finalized
+append windows after a 5-second event-time watermark with a 10-second trigger.
+Runs are isolated by ID. A separate real-time heartbeat service drains tail windows
+without future timestamps or contaminating scored traffic. Deterministic window keys
+and a bounded dashboard store prevent duplicate updates inflating window counts.
 
-Replaced unsafe cross-plan row IDs with natural-key identities and sequential
-model transformations. MLflow now uses actual child artifact URIs. A round-trip
-test caught equal `sparkml` basenames overwriting component directories during
-pyfunc packing; unique component directory names fixed it. Real voting models
-are logged for every ensemble run. The integration test shuffles prediction
-rows to check identity alignment. Model exports now include a pinned pip version.
+Fixed acknowledgement callback argument order with an explicit per-event closure and
+a regression test. The collector requires broker LogAppendTime, not producer-created
+result timestamps. Exact source offsets confirm consumed inputs. Replaced obsolete
+model lookup/threshold 0.5, unsafe joins, cache leaks and dashboard import-time connections.
+A resource observer race at a one-off container exit was fixed; prior samples already
+covered the primary and all three load stages. Initial failed probe evidence remains listed.
 
-## Measured primary chronological test
+## Measured primary result
 
-| Detector | Precision | Recall | F1 [95% CI] | PR-AUC |
+Seed 2026; 30,000 events over target 600s at 50 events/s. Actual offered rate 49.999979; steady offset-based processing 50.009072 events/s.
+Acknowledged/confirmed consumed 30,000/30,000. Finalized windows 315/315; missing 0, truth/count mismatches 0, duplicate result messages 0.
+
+| Detector | Online precision | Online recall | Online F1 | Offline test F1 |
 |---|---:|---:|---:|---:|
-| random_forest | 0.978339 | 0.847405 | 0.908177 [0.887398, 0.925773] | 0.940304 |
-| ensemble | 0.957717 | 0.849906 | 0.900596 [0.882128, 0.916698] | 0.939895 |
-| gbt | 0.953665 | 0.862414 | 0.905747 [0.884976, 0.922979] | 0.936336 |
-| logistic_regression | 0.918938 | 0.801126 | 0.855997 [0.835542, 0.874536] | 0.917684 |
-| isolation_forest | 0.839392 | 0.794246 | 0.816195 [0.788170, 0.839375] | 0.887212 |
-| rule_or | 0.836988 | 0.716073 | 0.771823 [0.728597, 0.809142] | 0.747526 |
-| rule_error_rate | 0.819562 | 0.303940 | 0.443431 [0.338474, 0.538039] | 0.452841 |
-| rule_p95_latency_ms | 0.488251 | 0.584740 | 0.532157 [0.457628, 0.596361] | 0.481162 |
-| rule_rare_template_rate | 1.000000 | 0.331457 | 0.497886 [0.376592, 0.595827] | 0.438464 |
-| rolling_zscore | 0.489807 | 0.555972 | 0.520797 [0.449822, 0.585717] | 0.389723 |
+| random_forest | 1.000000 | 0.661972 | 0.796610 | 0.908177 |
+| ensemble | 1.000000 | 0.661972 | 0.796610 | 0.900596 |
+| isolation_forest | 0.917763 | 0.982394 | 0.948980 | 0.816195 |
+| rule_or | 1.000000 | 0.647887 | 0.786325 | 0.771823 |
+| always-positive sanity reference | 0.901587 | 1.000000 | 0.948247 | — |
 
-**Important negative result: novel anomaly detection is poor despite high main scores.**
+**Important limitation:** 90.158730% of online windows were positive. Always-positive F1 0.948247 nearly matches Isolation Forest. The high live baseline score is not evidence of robust anomaly detection. Models were frozen, not retuned to this prevalence.
+The live rate/seed differ from offline data; burst lengths are measured in events, so their
+duration relative to the fixed windows changes. This is a distribution comparison, not an
+isolated causal experiment on event rate. Earlier Phase B held-out-type failures still apply.
 
-| Held-out type | RF target recall | Ensemble target recall | Validation-selected baseline | Baseline target recall |
-|---|---:|---:|---|---:|
-| error_spike | 0.344710 | 0.025597 | rule_or | 0.552901 |
-| latency_spike | 0.002439 | 0.002439 | rule_or | 0.002439 |
-| rare_template_burst | 0.003650 | 0.003650 | isolation_forest | 0.082117 |
+Event → first finalized containing result at the broker: p50 25.627278s, p95 30.130775s, coverage 30,000/30,000. This includes window, watermark, trigger, Kafka and processing waits; not model-only latency.
 
-Majority-label test F1: RF 0.814864, ensemble 0.810886, Isolation Forest 0.733662.
+| Detector | Detected / observed bursts | Median detection seconds | p95 detection seconds |
+|---|---:|---:|---:|
+| random_forest | 45 / 49 | 25.496444 | 34.154234 |
+| ensemble | 45 / 49 | 25.496444 | 34.154234 |
+| isolation_forest | 49 / 49 | 24.732056 | 30.057682 |
+| rule_or | 45 / 49 | 25.496444 | 34.154234 |
 
-The legacy random split had 9,847/9,865 test windows overlapping train (99.817537%); chronological tests had none. Matched 80/20 fixed-threshold random-minus-time F1 differences: RF +0.005136, ensemble -0.001256. Random split did not inflate every metric. Different test composition and one synthetic seed mean this diagnostic does not establish a causal inflation amount.
+Delay quantiles condition on detection; misses are explicit in the JSON. Multiple bursts
+may share a window, so overlap credit is not causal attribution. Exact-input batch replay
+matched all seven feature values and every detector flag; all maximum feature differences were zero.
 
-Ensemble offline delay: 74/74 eligible observed bursts detected; median 5.500s, p95 11.200s. No streaming/network/processing latency was measured.
+## Measured short load stages
 
-## Local model registration
+| Target events/s | Seconds | Source processing events/s | Lag envelope growth events/s | Stable |
+|---:|---:|---:|---:|---|
+| 1000 | 90 | 1000.615585 | 1.662857 | True |
+| 2000 | 90 | 2000.898164 | 4.020000 | True |
+| 3000 | 90 | 2015.684525 | 1003.722857 | False |
 
-Best validation baseline: isolation_forest F1 0.801573. Best validation ML: random_forest F1 0.907124. Ensemble validation F1: 0.901253.
-Registered `log-anomaly-selected` version `1`, alias `validated`; detector `random_forest`. The candidate strictly beat the best validation baseline. No production alias was assigned. Registered predictions and flags were loaded back and matched saved output.
+Highest tested stable target: **2000 events/s**. The 3,000/s stage queued faster than the stated 20,000-offset/10-second admission cap and
+then drained completely. Stability means offered rate >=95% of target and envelope slope
+<=5% of target after warm-up. These short local results are not an exact maximum or production capacity.
+Maximum sampled total container memory: 2.665734 GiB over 117 samples; not instantaneous peak or whole-host RAM.
 
-The registered detector is a local demo candidate. Its strong known-type score does not overcome the held-out-type failures; do not describe it as a general unknown-incident detector.
+## Verification and shutdown
 
-## Verification
+Final unit/integration suite: 34 passed, no failures/errors/skips, 21.512s. Ruff lint/format, dependency checks and `git diff --check` passed. Third-party deprecation warnings remain; they were not suppressed as test passes.
+Independent verification checked all 30,000 primary events, 315 windows, 30 evidence-file hashes, seeded payload reproduction, acknowledgement identities, scikit-learn metrics, broker-derived
+latencies, frozen model hashes, replay predictions, source provenance and both actual PNG captures.
+Successful end-to-end smoke checks: 2; the last used the documented `make stream-demo` target after load tests.
+Primary MLflow run `33802ee0d4f24c739e91fd9d6354cdf7`; model bootstrap `baf196e0e1fa4a2abbd522130bb83b20`.
+Final reports were attached to that local run. The final JUnit rerun after shutdown is tracked locally.
+Scoped `make down` verified no running project containers and retained persistent volumes.
+Unrelated pre-existing stopped cafe containers were untouched. No sampler/uploader/benchmark process remains active.
 
-Final suite: 28 passed, no failures/errors/skips, 23.006s. Ruff check/format passed; dependency metadata and `git diff --check` passed. Third-party MLflow/setuptools/PySpark deprecation warnings remain. The sandboxed PyArrow CPU probe warned but completed its reads successfully.
-Independent scikit-learn comparisons matched 88 overall detector metric sets and 240 per-type sets. Verified prediction checksums, flags, row identities, bounds/gaps, threshold selection, fit source/lock hashes and all MLflow artifacts/metrics/registry records. A separate split audit reconstructed all eight chronological scenarios and verified all six type-exclusion fits against saved counts/bounds and exact validation/test keys.
-Measured full training invocation: 99.675089s. Metric/bootstrap evaluation: 28.784880s (excludes subsequent report/chart rendering).
+## Remaining work and user actions
 
-## Known limitations and next step
+1. Review `results/streaming_report.md`, the screenshots and `docs/PHASE_C.md`.
+2. When ready, say **"continue to Phase D"**. Do not advance automatically.
 
-- One fixed synthetic dataset/seed; injected types map closely to features. No real incident data.
-- Severe failure on unseen latency/rare-template modes. Selection used known-type validation F1 only.
-- Bootstrap block length is a declared assumption; no block-length/seed sensitivity study was run.
-- The loader, thresholds and model-selection contract in old streaming code still need updating in Phase C.
-- Kafka delivery, late events, duplicate window updates, resource/image compatibility, MLflow artifact serving,
-  dashboard behavior, online precision/recall/delay and sustained load remain unmeasured.
-- Docker images/manifests were not built/deployed here. Phase D must ask before installing cluster tools.
-- The full README and old implementation-plan rewrite remain Phase E work; their legacy claims are marked unverified.
-
-User actions:
-
-1. Review `results/offline_report.md` and `docs/PHASE_B.md`.
-2. When ready, say **"continue to Phase C"**. Do not start it automatically.
-
-Open questions: none blocking Phase B. Push only on explicit request.
+Open questions: none blocking Phase C. Phase D must validate manifests locally and ask before
+installing helm/kind/kubeconform. Never create AWS resources. Phase E still owns the full README,
+implementation-plan, CI and CV rewrite. Push only on explicit request.

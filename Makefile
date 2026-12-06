@@ -14,7 +14,7 @@ lint:
 	$(RUN) ruff format --check .
 test:
 	mkdir -p results
-	$(RUN) pytest --junitxml=results/phase_b_tests.xml
+	$(RUN) pytest --junitxml=results/phase_c_tests.xml
 
 data:
 	$(RUN) python -m feature_engineering.build_training_data --n-events $(N_EVENTS) --seed $(SEED) --anomaly-prob $(ANOMALY_PROB) --event-rate $(EVENT_RATE)
@@ -24,10 +24,13 @@ train:
 	$(RUN) python -m training.train_ensemble $(TRAIN_ARGS)
 evaluate:
 	$(RUN) python -m training.evaluate $(EVALUATE_ARGS)
-up stream-demo:
-	@echo 'Phase C is pending. No containers are started by Phase A targets.' >&2
-	@exit 2
+up:
+	$(RUN) python -m scripts.prepare_serving
+	$(COMPOSE) up -d --build kafka mlflow bootstrap spark-streaming-infer dashboard
+stream-demo:
+	$(COMPOSE) run --rm runner python -m streaming_inference.streaming_pipeline_verify --mode smoke $(STREAM_ARGS)
 down:
-	$(COMPOSE) down
+	$(RUN) python -m scripts.stop_local_stack
 report:
 	$(RUN) python -m training.report
+	@if [ -f results/streaming_metrics.json ]; then $(RUN) python -m streaming_inference.report; fi

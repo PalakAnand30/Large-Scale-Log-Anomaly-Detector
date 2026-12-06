@@ -1,0 +1,16 @@
+.git
+.venv
+.tools
+.cache
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.DS_Store
+.aws
+.codex
+.agents
+data
+mlruns
+mlartifacts
+results
+log anomaly.png

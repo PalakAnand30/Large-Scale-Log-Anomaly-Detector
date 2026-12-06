@@ -1,9 +1,10 @@
 # Large-Scale Log Anomaly Detector
 
-> Current checkpoint: offline evaluation is complete under `LOG_ANOMALY_SPEC.md`.
-> See the [measured results](results/offline_report.md), [evaluation runbook](docs/PHASE_B.md),
-> and [progress checkpoint](PROGRESS.md). Streaming and deployment remain unverified.
-> The legacy quick start below is superseded by the current runbooks.
+> Current checkpoint: offline and local Docker streaming measurements are complete.
+> See the [offline results](results/offline_report.md), [streaming results](results/streaming_report.md),
+> [local streaming runbook](docs/PHASE_C.md), and [progress checkpoint](PROGRESS.md).
+> Deployment manifests remain unvalidated; no AWS deployment was performed.
+> The legacy quick start and deployment descriptions below are superseded by the current runbooks.
 
 Real-time log anomaly detection pipeline: Kafka → Spark Structured Streaming →
 Spark MLlib ensemble model (tracked in MLflow) → Flask dashboard, deployable locally

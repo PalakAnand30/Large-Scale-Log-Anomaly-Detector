@@ -28,10 +28,10 @@ def main():
     assert len(training["scenarios"]) == len(metrics["scenarios"]) == 10
     for source, expected in training["source_sha256"].items():
         assert hashlib.sha256(Path(source).read_bytes()).hexdigest() == expected, source
-    assert (
-        hashlib.sha256(Path("uv.lock").read_bytes()).hexdigest()
-        == training["dependency_lock_sha256"]
-    )
+    fit_lock = Path("results/phase_b_environment.lock")
+    if not fit_lock.exists():
+        fit_lock = Path("uv.lock")
+    assert hashlib.sha256(fit_lock.read_bytes()).hexdigest() == training["dependency_lock_sha256"]
     mlflow.set_tracking_uri(training["tracking_uri"])
     client = mlflow.tracking.MlflowClient()
     checks = 0

@@ -1,0 +1,128 @@
+{
+  "host_cpu": "Apple M5",
+  "host_memory_bytes": 17179869184,
+  "docker": {
+    "ServerVersion": "29.8.2",
+    "Architecture": "aarch64",
+    "NCPU": 10,
+    "MemTotal": 8319504384,
+    "OperatingSystem": "Docker Desktop"
+  },
+  "containers": [
+    {
+      "name": "/log-anomaly-runner-run-2f023b1e2167",
+      "image": "log-anomaly-runtime:phase-c",
+      "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+      "memory_limit_bytes": 1610612736,
+      "cpu_limit_nanocpus": 2000000000,
+      "oom_killed": false,
+      "status": "running"
+    },
+    {
+      "name": "/log-anomaly-dashboard-1",
+      "image": "log-anomaly-runtime:phase-c",
+      "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+      "memory_limit_bytes": 268435456,
+      "cpu_limit_nanocpus": 500000000,
+      "oom_killed": false,
+      "status": "running"
+    },
+    {
+      "name": "/log-anomaly-spark-streaming-infer-1",
+      "image": "log-anomaly-runtime:phase-c",
+      "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+      "memory_limit_bytes": 2147483648,
+      "cpu_limit_nanocpus": 2000000000,
+      "oom_killed": false,
+      "status": "running"
+    },
+    {
+      "name": "/log-anomaly-bootstrap-1",
+      "image": "log-anomaly-runtime:phase-c",
+      "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+      "memory_limit_bytes": 536870912,
+      "cpu_limit_nanocpus": 1000000000,
+      "oom_killed": false,
+      "status": "exited"
+    },
+    {
+      "name": "/log-anomaly-mlflow-1",
+      "image": "log-anomaly-runtime:phase-c",
+      "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+      "memory_limit_bytes": 805306368,
+      "cpu_limit_nanocpus": 1000000000,
+      "oom_killed": false,
+      "status": "running"
+    },
+    {
+      "name": "/log-anomaly-kafka-1",
+      "image": "apache/kafka:3.7.2@sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34",
+      "image_id": "sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34",
+      "memory_limit_bytes": 1073741824,
+      "cpu_limit_nanocpus": 1500000000,
+      "oom_killed": false,
+      "status": "running"
+    }
+  ],
+  "images": [
+    {
+      "id": "sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34",
+      "tags": [
+        "apache/kafka@sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34"
+      ],
+      "digests": [
+        "apache/kafka@sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34"
+      ],
+      "architecture": "arm64",
+      "os": "linux"
+    },
+    {
+      "id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+      "tags": [
+        "log-anomaly-runtime:phase-c"
+      ],
+      "digests": [
+        "log-anomaly-runtime@sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6"
+      ],
+      "architecture": "arm64",
+      "os": "linux"
+    }
+  ],
+  "post_run_states": [
+    {
+      "name": "/log-anomaly-dashboard-1",
+      "status": "running",
+      "oom_killed": false,
+      "restart_count": 0,
+      "health": "healthy"
+    },
+    {
+      "name": "/log-anomaly-spark-streaming-infer-1",
+      "status": "running",
+      "oom_killed": false,
+      "restart_count": 0,
+      "health": "healthy"
+    },
+    {
+      "name": "/log-anomaly-bootstrap-1",
+      "status": "exited",
+      "oom_killed": false,
+      "restart_count": 0,
+      "health": null
+    },
+    {
+      "name": "/log-anomaly-mlflow-1",
+      "status": "running",
+      "oom_killed": false,
+      "restart_count": 0,
+      "health": "healthy"
+    },
+    {
+      "name": "/log-anomaly-kafka-1",
+      "status": "running",
+      "oom_killed": false,
+      "restart_count": 0,
+      "health": "healthy"
+    }
+  ]
+}

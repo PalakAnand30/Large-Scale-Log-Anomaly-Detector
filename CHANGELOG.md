@@ -1,5 +1,26 @@
 # Changelog
 
+## Phase C — 2026-12-06
+
+- Ran the full local arm64 Kafka/MLflow/Spark/dashboard stack with digest-pinned bases,
+  frozen dependency/jar hashes and explicit CPU/memory limits.
+- Imported frozen Phase B model artifacts into a local HTTP-proxied MLflow store;
+  fixed SQLAlchemy compatibility for its SQLite backend and preserved the original fit lock.
+- Replaced obsolete model lookup/thresholds, unstable serving joins and unreleased
+  caches with frozen registered components, validation thresholds and deterministic window identities.
+- Added run-isolated finalized append windows with real-time watermark drain and
+  unchanged model input columns; regression-tested append/batch parity.
+- Captured acknowledged producer events, independent truth, broker append timestamps,
+  source offsets, lag, burst delays and exact-input batch replay for measured runs.
+- Fixed Kafka callback event identity and result-topic timestamp configuration;
+  added bounded deduplicated dashboard state and removed import-time connections.
+- Executed the primary measurement, fixed load stages and automated smoke checks;
+  recorded weak/negative outcomes and an always-positive sanity reference without retuning.
+- Captured actual dashboard/MLflow screenshots and generated saved-data latency/load charts.
+- Made resource sampling tolerate exiting one-off containers; added independent
+  evidence verification, scoped shutdown and current reproduction documentation.
+- No AWS resources, remote deployment, cluster-tool installation or push was performed.
+
 ## Phase B — 2026-12-05
 
 - Replaced random window splitting with train/validation/test temporal cohorts and

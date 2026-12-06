@@ -1,5 +1,10 @@
 # Phase B: reproduce the offline evaluation
 
+> Phase B fit evidence is preserved. Phase C now exercises local streaming; see
+> [the current streaming runbook](PHASE_C.md). The historical fit dependency lock is
+> `results/phase_b_environment.lock`; Phase C adds a serving-backend compatibility pin
+> without retraining or changing any frozen model/threshold.
+
 This phase uses local Spark MLlib, scikit-learn, and a local MLflow file store.
 It does not start Kafka, Docker, an HTTP tracking server, Kubernetes, or AWS.
 The measured report is generated at `results/offline_report.md`; the underlying

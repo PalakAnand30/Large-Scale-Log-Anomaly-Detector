@@ -1,99 +1,58 @@
-"""
-Phase 3 -- Spark Structured Streaming ingestion pipeline (local verification).
+"""One-command local Kafka/Spark/MLflow/dashboard smoke check and measured runs."""
 
-Reads raw log events from the Kafka `raw-logs` topic, parses the JSON payload against
-the shared schema, and computes the same windowed features that Phase 2's batch path
-computes -- using the shared feature_engineering.features module so there is exactly
-one implementation of "what a feature window looks like," not two that can drift apart.
-
-This script writes to the console sink for local verification. Phase 5 extends this
-with model scoring and a Kafka sink instead of console output.
-
-Run with:
-    spark-submit \
-        --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 \
-        streaming_inference/streaming_pipeline.py --mode verify
-"""
-
+import argparse
+import json
 import logging
-import os
-import pathlib
-import sys
 
-from pyspark.sql import SparkSession
-from pyspark.sql import functions as F
-
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from feature_engineering.features import (  # noqa: E402
-    RAW_LOG_SCHEMA,
-    compute_windowed_features,
-    parse_raw_logs,
-)
-from feature_engineering.spark import local_spark_session  # noqa: E402
-
-logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
-logger = logging.getLogger("streaming_pipeline_verify")
-
-KAFKA_BOOTSTRAP_SERVERS = os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
-RAW_LOGS_TOPIC = os.environ.get("RAW_LOGS_TOPIC", "raw-logs")
-
-
-def build_spark_session(app_name: str = "log-anomaly-streaming-verify") -> SparkSession:
-    return local_spark_session(app_name)
-
-
-def read_raw_logs_stream(spark: SparkSession):
-    """Reads the raw-logs Kafka topic and parses the JSON value column into structured
-    columns matching RAW_LOG_SCHEMA."""
-    raw_stream = (
-        spark.readStream.format("kafka")
-        .option("kafka.bootstrap.servers", KAFKA_BOOTSTRAP_SERVERS)
-        .option("subscribe", RAW_LOGS_TOPIC)
-        .option("startingOffsets", "latest")
-        .load()
-    )
-
-    parsed = (
-        raw_stream.select(F.col("value").cast("string").alias("json_value"))
-        .select(F.from_json(F.col("json_value"), RAW_LOG_SCHEMA).alias("data"))
-        .select("data.*")
-    )
-
-    return parse_raw_logs(parsed)
+from streaming_inference.experiment import run_experiment
 
 
 def main():
-    spark = build_spark_session()
-    spark.sparkContext.setLogLevel("WARN")
-
-    logger.info(f"Subscribing to Kafka topic '{RAW_LOGS_TOPIC}' at {KAFKA_BOOTSTRAP_SERVERS}")
-    parsed_logs = read_raw_logs_stream(spark)
-    windowed_features = compute_windowed_features(parsed_logs)
-
-    query = (
-        windowed_features.select(
-            "window_start",
-            "window_end",
-            "service",
-            "request_count",
-            "error_rate",
-            "avg_latency_ms",
-            "p95_latency_ms",
-            "distinct_template_count",
-            "rare_template_count",
-            "rare_template_rate",
-            "label",
-        )
-        .writeStream.outputMode("update")
-        .format("console")
-        .option("truncate", "false")
-        .trigger(processingTime="10 seconds")
-        .start()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=("smoke", "primary", "load"), default="smoke")
+    parser.add_argument("--rate", type=float)
+    parser.add_argument("--duration", type=float)
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--anomaly-prob", type=float)
+    parser.add_argument("--drain-timeout", type=float, default=240)
+    args = parser.parse_args()
+    defaults = {
+        "smoke": (10, 40, 915, 0.02),
+        "primary": (50, 600, 2026, 0.002),
+        "load": (1000, 90, 777, 0.002),
+    }
+    rate, duration, seed, probability = defaults[args.mode]
+    result = run_experiment(
+        mode=args.mode,
+        rate=args.rate if args.rate is not None else rate,
+        duration=args.duration if args.duration is not None else duration,
+        seed=args.seed if args.seed is not None else seed,
+        anomaly_probability=args.anomaly_prob if args.anomaly_prob is not None else probability,
+        replay=args.mode in ("smoke", "primary"),
+        drain_timeout=args.drain_timeout,
     )
-
-    logger.info("Streaming query started. Awaiting termination (Ctrl+C to stop)...")
-    query.awaitTermination()
+    print(
+        json.dumps(
+            {
+                key: result[key]
+                for key in (
+                    "manifest",
+                    "passed",
+                    "detectors",
+                    "event_to_first_final_result_latency",
+                    "lag",
+                    "mlflow_run_id",
+                )
+            },
+            indent=2,
+        )
+    )
+    if not result["passed"]:
+        raise SystemExit(
+            "Streaming run did not pass delivery/window/replay integrity checks; see saved evidence"
+        )
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
     main()

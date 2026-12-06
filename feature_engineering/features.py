@@ -69,7 +69,13 @@ def parse_raw_logs(df: DataFrame, timestamp_col: str = "timestamp") -> DataFrame
     return df.withColumn("event_time", F.to_timestamp(F.col(timestamp_col)))
 
 
-def compute_windowed_features(df: DataFrame, watermark: str = "1 minute") -> DataFrame:
+def compute_windowed_features(
+    df: DataFrame,
+    watermark: str = "1 minute",
+    *,
+    group_columns: tuple[str, ...] = ("service",),
+    include_event_metadata: bool = False,
+) -> DataFrame:
     """Aggregates parsed log events into windowed feature rows.
 
     Works identically for a batch DataFrame (training, Phase 4) and a streaming
@@ -79,13 +85,21 @@ def compute_windowed_features(df: DataFrame, watermark: str = "1 minute") -> Dat
     For streaming DataFrames, a watermark is required to bound late-data state; for
     batch DataFrames, withWatermark is a harmless no-op.
     """
+    metadata = (
+        [
+            F.min("event_time").alias("first_event_time"),
+            F.max("event_time").alias("last_event_time"),
+        ]
+        if include_event_metadata
+        else []
+    )
     # collect_set is exact and supported in streaming, unlike countDistinct.
     # State is bounded by the watermark and the synthetic generator template vocabulary.
     windowed = (
         df.withWatermark("event_time", watermark)
         .groupBy(
             F.window(F.col("event_time"), WINDOW_DURATION, SLIDE_DURATION),
-            F.col("service"),
+            *[F.col(column) for column in group_columns],
         )
         .agg(
             F.count("*").alias("request_count"),
@@ -103,6 +117,7 @@ def compute_windowed_features(df: DataFrame, watermark: str = "1 minute") -> Dat
             F.max(F.coalesce(F.col("ground_truth_anomalous"), F.lit(False)).cast("int")).alias(
                 "label"
             ),
+            *metadata,
         )
         .withColumn("rare_template_rate", F.col("rare_template_count") / F.col("request_count"))
         .withColumn("anomaly_fraction", F.col("anomalous_event_count") / F.col("request_count"))
