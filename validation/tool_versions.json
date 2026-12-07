@@ -1,0 +1,42 @@
+{
+  "helm": {
+    "version": "3.16.4",
+    "assets": {
+      "darwin-arm64": {
+        "url": "https://get.helm.sh/helm-v3.16.4-darwin-arm64.tar.gz",
+        "sha256": "e2442d8f05d53d84c39b869bc5fe5affad247ee2f4c706a040919c146edb1f94",
+        "member": "darwin-arm64/helm"
+      },
+      "linux-arm64": {
+        "url": "https://get.helm.sh/helm-v3.16.4-linux-arm64.tar.gz",
+        "sha256": "d3f8f15b3d9ec8c8678fbf3280c3e5902efabe5912e2f9fcf29107efbc8ead69",
+        "member": "linux-arm64/helm"
+      },
+      "linux-amd64": {
+        "url": "https://get.helm.sh/helm-v3.16.4-linux-amd64.tar.gz",
+        "sha256": "fc307327959aa38ed8f9f7e66d45492bb022a66c3e5da6063958254b9767d179",
+        "member": "linux-amd64/helm"
+      }
+    }
+  },
+  "kubeconform": {
+    "version": "0.6.7",
+    "assets": {
+      "darwin-arm64": {
+        "url": "https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-darwin-arm64.tar.gz",
+        "sha256": "cbb47d938a8d18eb5f79cb33663b2cecdee0c8ac0bf562ebcfca903df5f0802f",
+        "member": "kubeconform"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-arm64.tar.gz",
+        "sha256": "dc82f79bb03c5479b1ae5fd4af221e4b5a3111f62bf01a2795d9c5c20fa96644",
+        "member": "kubeconform"
+      },
+      "linux-amd64": {
+        "url": "https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz",
+        "sha256": "95f14e87aa28c09d5941f11bd024c1d02fdc0303ccaa23f61cef67bc92619d73",
+        "member": "kubeconform"
+      }
+    }
+  }
+}

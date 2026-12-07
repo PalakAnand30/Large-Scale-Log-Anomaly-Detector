@@ -1,5 +1,5 @@
 apiVersion: v2
 name: mlflow-server
 description: MLflow tracking server + model registry for the log anomaly detector project
-version: 0.1.0
+version: 0.2.0
 appVersion: "2.14.1"

@@ -1,24 +1,72 @@
 # Progress
 
-Last checkpoint: 2026-12-06 — **Phase C complete**. Stop here and wait for
-the user to say **"continue to Phase D"**. Do not push unless explicitly asked.
+Last checkpoint: 2026-12-07 — **Phase D complete**. Stop here and wait for
+**"continue to Phase E"**. Push only on explicit request.
 
-No AWS resources, remote cluster deployment or cluster-tool installation occurred.
-The local Compose stack is stopped; Kafka/MLflow volumes and raw evidence are retained.
-This checkpoint is included in the conventional local Phase C commit.
+The user approved project-local Helm/kubeconform installation on 2026-12-07.
+Checksum-verified Helm 3.16.4 and kubeconform 0.6.7 are in ignored `.tools/bin`.
+No system tools were installed. No AWS, remote cluster, kind deployment or container
+startup occurred in Phase D. The Phase C Compose stack remains stopped; volumes and
+raw measurement evidence are retained. A read-only scoped Compose `ps` check returned
+no running project containers at this checkpoint. Saved evidence/source/schema/JUnit
+hashes and complete chart/manifest coverage were independently verified.
+This checkpoint belongs to the local Phase D commit.
 
 ## Phase checklist
 
-- [x] Phase A: setup, reproducible data, feature fixes, tests and audit (`af49e08`).
-- [x] Phase B: measured leakage-free offline evaluation (`99ecacb`).
-- [x] Phase C: bounded arm64 Docker stack and frozen MLflow models served end to end.
-- [x] Seeded paced primary stream, acknowledged inputs and independent window ground truth.
-- [x] Broker-timestamped latency/detection delay and exact-input batch replay.
-- [x] Predeclared local load stages, source lag and resource samples.
-- [x] Actual dashboard/MLflow screenshots and saved-data charts.
-- [x] Automated smoke checks, final lint/tests, independent verification and scoped shutdown.
-- [ ] Phase D: local manifest validation only — not started.
-- [ ] Phase E: full README/CI/CV rewrite — not started.
+- [x] Phase A: reproducible data, feature fixes and audit (`af49e08`).
+- [x] Phase B: honest chronological evaluation and held-out types (`99ecacb`).
+- [x] Phase C: measured bounded local Docker streaming, screenshots and shutdown (`121b3cb`).
+- [x] Phase D: all charts linted/rendered and all manifests schema checked locally.
+- [x] Regression tests, saved validation evidence, README wording and reference runbook.
+- [ ] Phase E: full README/CI/CV/implementation-plan rewrite — wait for authorization.
+
+## Phase D results and decisions
+
+- `7` strict Helm lint/template profiles across all charts, covering default
+  Spark, dashboard HPA vs Ingress/fixed replicas, all MLflow SQLite/Postgres × local/S3
+  pairs, existing ServiceAccount and MLflow Ingress branches.
+- `28` Kubernetes documents validated across profiles and plain manifests
+  (profile repeats counted separately), with no invalid/errors/skips. The eksctl
+  ClusterConfig passed its separate configuration schema; it is not an API resource.
+- Pinned offline Kubernetes 1.30.0 strict fixtures, Spark Operator 2.0.0/KEDA 2.16.0
+  CRD schemas and eksctl 0.194.0 schema, with upstream/source/fixture hashes. These are
+  archived compatibility fixtures, not claims of current EKS support.
+- Cross-resource checks cover Service selectors, Ingress/HPA targets, PVC links,
+  Spark RBAC subjects and KEDA namespace/target/topic/group/broker consistency.
+- Fixed MLflow local-artifact persistence with Postgres, artifact proxy settings,
+  existing ServiceAccount selection and guards for invalid stores/missing inputs/
+  unsafe local replicas. Added explicit commands, arm64 selectors, versioned unpublished
+  image examples, Spark CPU/memory bounds, namespaces and correct MLflow service DNS.
+- Corrected unsupported KEDA/Spark dynamic-allocation claims; optional Ingress defaults
+  off. Replaced the purported exact cloud procedure with a reference deployment checklist
+  and explicit untested prerequisites. README now says manifests/runbook validated
+  locally; not deployed to AWS.
+- Final suite: 46 passed, 0 failures, 0 errors, 0 skipped,
+  23.099 seconds. Three third-party warnings remain. Ruff lint/format passed.
+  The previously skipped validator tests now ran, including negative CRD field tests.
+
+Evidence: `results/manifests_validation.json`, generated `results/manifests_report.md`,
+rendered `results/manifests/*.yaml`, `results/phase_d_tests.xml`, `validation/schema_sources.json`.
+Reproduce: `make validate-manifests`, `make lint`, `make test`. Runbook: `docs/PHASE_D.md`.
+For a new checkout obtain installation permission as specified; use the project-pinned
+Python command documented there. The host Python 3.14 download attempt failed certificate
+verification; the pinned Python 3.11 runtime completed verified downloads successfully.
+
+## Known limits and next step
+
+Schema shape/reference checks do not establish runtime readiness. Current serving forces
+`local[2]`/loopback and hardcodes its source topic; model-state bootstrap/checkpoint mounts
+are absent from the Spark chart; image references are unpublished examples. No operator,
+webhook/CEL/defaulting, PVC provisioning, IAM/IRSA, Postgres/S3, image pull, cluster execution
+or KEDA/HPA autoscaling was exercised. `docs/EKS_DEPLOYMENT.md` records required follow-up.
+No blocking open question for Phase D. Do not port/deploy the cluster application as part
+of Phase E unless separately requested; Phase E owns documentation/CI/CV work.
+
+1. Review `results/manifests_report.md` and `docs/PHASE_D.md`.
+2. When ready, say **"continue to Phase E"**. Do not advance automatically.
+
+## Retained Phase C evidence and findings
 
 ## Evidence and reproduction
 
@@ -106,7 +154,7 @@ then drained completely. Stability means offered rate >=95% of target and envelo
 <=5% of target after warm-up. These short local results are not an exact maximum or production capacity.
 Maximum sampled total container memory: 2.665734 GiB over 117 samples; not instantaneous peak or whole-host RAM.
 
-## Verification and shutdown
+## Phase C verification and shutdown (historical)
 
 Final unit/integration suite: 34 passed, no failures/errors/skips, 21.512s. Ruff lint/format, dependency checks and `git diff --check` passed. Third-party deprecation warnings remain; they were not suppressed as test passes.
 Independent verification checked all 30,000 primary events, 315 windows, 30 evidence-file hashes, seeded payload reproduction, acknowledgement identities, scikit-learn metrics, broker-derived
@@ -116,12 +164,3 @@ Primary MLflow run `33802ee0d4f24c739e91fd9d6354cdf7`; model bootstrap `baf196e0
 Final reports were attached to that local run. The final JUnit rerun after shutdown is tracked locally.
 Scoped `make down` verified no running project containers and retained persistent volumes.
 Unrelated pre-existing stopped cafe containers were untouched. No sampler/uploader/benchmark process remains active.
-
-## Remaining work and user actions
-
-1. Review `results/streaming_report.md`, the screenshots and `docs/PHASE_C.md`.
-2. When ready, say **"continue to Phase D"**. Do not advance automatically.
-
-Open questions: none blocking Phase C. Phase D must validate manifests locally and ask before
-installing helm/kind/kubeconform. Never create AWS resources. Phase E still owns the full README,
-implementation-plan, CI and CV rewrite. Push only on explicit request.

@@ -1,6 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  namespace: {{ .Release.Namespace }}
   name: {{ .Release.Name }}-dashboard
   labels:
     app: flask-dashboard
@@ -17,10 +18,13 @@ spec:
         app: flask-dashboard
         release: {{ .Release.Name }}
     spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
       containers:
         - name: dashboard
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "4", "--timeout", "60", "dashboard.app:create_app()"]
           ports:
             - containerPort: 8080
           env:

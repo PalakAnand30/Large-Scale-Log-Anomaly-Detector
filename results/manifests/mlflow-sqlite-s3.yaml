@@ -1,0 +1,115 @@
+---
+# Source: mlflow-server/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  namespace: log-anomaly
+  name: mlflow-sqlite-s3-mlflow
+  labels:
+    app: mlflow-server
+    release: mlflow-sqlite-s3
+---
+# Source: mlflow-server/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  namespace: log-anomaly
+  name: mlflow-sqlite-s3-mlflow-pvc
+  labels:
+    app: mlflow-server
+    release: mlflow-sqlite-s3
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---
+# Source: mlflow-server/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: log-anomaly
+  name: mlflow-sqlite-s3-mlflow
+  labels:
+    app: mlflow-server
+    release: mlflow-sqlite-s3
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5000
+      targetPort: 5000
+      protocol: TCP
+  selector:
+    app: mlflow-server
+    release: mlflow-sqlite-s3
+---
+# Source: mlflow-server/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: log-anomaly
+  name: mlflow-sqlite-s3-mlflow
+  labels:
+    app: mlflow-server
+    release: mlflow-sqlite-s3
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mlflow-server
+      release: mlflow-sqlite-s3
+  template:
+    metadata:
+      labels:
+        app: mlflow-server
+        release: mlflow-sqlite-s3
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      serviceAccountName: mlflow-sqlite-s3-mlflow
+      containers:
+        - name: mlflow
+          image: "example.invalid/log-anomaly/runtime:phase-c-121b3cb"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: AWS_DEFAULT_REGION
+              value: "us-east-1"
+          command: ["mlflow", "server"]
+          args:
+            - "--host=0.0.0.0"
+            - "--port=5000"
+            - "--workers=1"
+            - "--serve-artifacts"
+            - "--backend-store-uri=sqlite:////mlflow/data/mlflow.db"
+            - "--artifacts-destination=s3://schema-fixture/artifacts"
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+            requests:
+              cpu: 250m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          volumeMounts:
+            - name: mlflow-data
+              mountPath: /mlflow/data
+      volumes:
+        - name: mlflow-data
+          persistentVolumeClaim:
+            claimName: mlflow-sqlite-s3-mlflow-pvc

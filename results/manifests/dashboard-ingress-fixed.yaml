@@ -1,0 +1,95 @@
+---
+# Source: flask-dashboard/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: log-anomaly
+  name: dashboard-ingress-fixed-dashboard
+  labels:
+    app: flask-dashboard
+    release: dashboard-ingress-fixed
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: TCP
+  selector:
+    app: flask-dashboard
+    release: dashboard-ingress-fixed
+---
+# Source: flask-dashboard/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: log-anomaly
+  name: dashboard-ingress-fixed-dashboard
+  labels:
+    app: flask-dashboard
+    release: dashboard-ingress-fixed
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: flask-dashboard
+      release: dashboard-ingress-fixed
+  template:
+    metadata:
+      labels:
+        app: flask-dashboard
+        release: dashboard-ingress-fixed
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      containers:
+        - name: dashboard
+          image: "example.invalid/log-anomaly/runtime:phase-c-121b3cb"
+          imagePullPolicy: IfNotPresent
+          command: ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "4", "--timeout", "60", "dashboard.app:create_app()"]
+          ports:
+            - containerPort: 8080
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka-bootstrap.kafka.svc.cluster.local:9092"
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 15
+---
+# Source: flask-dashboard/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  namespace: log-anomaly
+  name: dashboard-ingress-fixed-dashboard
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+spec:
+  ingressClassName: "alb"
+  rules:
+    - host: anomaly-dashboard.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: dashboard-ingress-fixed-dashboard
+                port:
+                  number: 8080

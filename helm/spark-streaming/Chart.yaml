@@ -1,9 +1,9 @@
 apiVersion: v2
 name: spark-streaming
 description: >
-  Spark Structured Streaming inference job for the log anomaly detector, deployed via
+  Reference Spark Structured Streaming manifest for the log anomaly detector, using
   the Spark Operator's SparkApplication CRD (https://github.com/kubeflow/spark-operator).
-  Requires the Spark Operator to already be installed in the cluster -- see
-  docs/EKS_DEPLOYMENT.md for the one-time cluster setup steps.
-version: 0.1.0
+  Schema validation only; the local serving application still needs a cluster port.
+  See docs/EKS_DEPLOYMENT.md for unresolved runtime prerequisites.
+version: 0.2.0
 appVersion: "3.5.1"

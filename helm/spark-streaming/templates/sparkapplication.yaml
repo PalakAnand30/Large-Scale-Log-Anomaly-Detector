@@ -1,6 +1,7 @@
 apiVersion: sparkoperator.k8s.io/v1beta2
 kind: SparkApplication
 metadata:
+  namespace: {{ .Release.Namespace }}
   name: {{ .Release.Name }}-streaming-infer
   labels:
     app: log-anomaly-streaming
@@ -10,9 +11,11 @@ spec:
   pythonVersion: "3"
   mode: cluster
   image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-  imagePullPolicy: Always
+  imagePullPolicy: IfNotPresent
   mainApplicationFile: local:///app/streaming_inference/streaming_pipeline_infer.py
   sparkVersion: "{{ .Values.sparkVersion }}"
+  nodeSelector:
+    kubernetes.io/arch: arm64
 
   sparkConf:
     "spark.sql.shuffle.partitions": "6"
@@ -20,7 +23,9 @@ spec:
 
   driver:
     cores: {{ .Values.driver.cores }}
+    coreLimit: {{ .Values.driver.coreLimit | quote }}
     memory: {{ .Values.driver.memory }}
+    memoryOverhead: {{ .Values.driver.memoryOverhead | quote }}
     serviceAccount: {{ .Values.driver.serviceAccount }}
     env:
       - name: KAFKA_BOOTSTRAP_SERVERS
@@ -35,8 +40,10 @@ spec:
 
   executor:
     cores: {{ .Values.executor.cores }}
+    coreLimit: {{ .Values.executor.coreLimit | quote }}
     instances: {{ .Values.executor.instances }}
     memory: {{ .Values.executor.memory }}
+    memoryOverhead: {{ .Values.executor.memoryOverhead | quote }}
     env:
       - name: KAFKA_BOOTSTRAP_SERVERS
         value: {{ .Values.kafka.bootstrapServers | quote }}

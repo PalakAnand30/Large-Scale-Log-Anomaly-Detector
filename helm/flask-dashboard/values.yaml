@@ -1,6 +1,7 @@
 image:
-  repository: <YOUR_ECR_REPO>/log-anomaly-dashboard
-  tag: latest
+  # Unpublished example: replace with a registry image built from Dockerfile.runtime.
+  repository: example.invalid/log-anomaly/runtime
+  tag: phase-c-121b3cb
   pullPolicy: IfNotPresent
 
 replicaCount: 2
@@ -21,16 +22,16 @@ resources:
     memory: 512Mi
 
 ingress:
-  enabled: true
+  enabled: false
   className: alb
   host: anomaly-dashboard.example.com
 
 # NOTE: this Deployment is intentionally NOT managed by the KEDA ScaledObject -- the
 # dashboard is a stateless read replica of recent results and scales fine on simple
 # CPU-based HPA (or a fixed replica count) since its load is "how many people are
-# looking at the dashboard," not "how much Kafka lag is there." The component that
-# scales on consumer lag is the Spark streaming consumer (see helm/spark-streaming
-# and k8s/keda-scaledobject.yaml).
+# looking at the dashboard," not "how much Kafka lag is there." The component
+# described by the Kafka-lag ScaledObject is the separate lag-consumer Deployment
+# (k8s/lag-consumer-deployment.yaml), not Spark. Scaling has not been exercised.
 horizontalPodAutoscaler:
   enabled: true
   minReplicas: 2

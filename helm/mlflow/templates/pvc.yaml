@@ -1,7 +1,8 @@
-{{- if eq .Values.backendStore.type "sqlite" }}
+{{- if or (eq .Values.backendStore.type "sqlite") (eq .Values.artifactStore.type "local") }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
+  namespace: {{ .Release.Namespace }}
   name: {{ .Release.Name }}-mlflow-pvc
   labels:
     app: mlflow-server

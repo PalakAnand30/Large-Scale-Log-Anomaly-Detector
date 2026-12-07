@@ -1,12 +1,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  namespace: {{ .Release.Namespace }}
   name: {{ .Release.Name }}-mlflow
   labels:
     app: mlflow-server
     release: {{ .Release.Name }}
 spec:
+  {{- if and (or (eq .Values.backendStore.type "sqlite") (eq .Values.artifactStore.type "local")) (ne (int .Values.replicaCount) 1) }}
+  {{- fail "SQLite/local artifact storage requires replicaCount=1" }}
+  {{- end }}
   replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: mlflow-server
@@ -17,34 +23,40 @@ spec:
         app: mlflow-server
         release: {{ .Release.Name }}
     spec:
-      serviceAccountName: {{ .Release.Name }}-mlflow
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      serviceAccountName: {{ if .Values.serviceAccount.create }}{{ .Release.Name }}-mlflow{{ else }}{{ required "serviceAccount.name is required when create=false" .Values.serviceAccount.name }}{{ end }}
       containers:
         - name: mlflow
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - containerPort: 5000
-          {{- if eq .Values.backendStore.type "postgres" }}
           env:
+            - name: AWS_DEFAULT_REGION
+              value: {{ .Values.artifactStore.s3.region | quote }}
+            {{- if eq .Values.backendStore.type "postgres" }}
             - name: BACKEND_STORE_URI
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.backendStore.postgres.connectionStringSecretName }}
                   key: {{ .Values.backendStore.postgres.connectionStringSecretKey }}
-          {{- end }}
+            {{- end }}
           command: ["mlflow", "server"]
           args:
             - "--host=0.0.0.0"
             - "--port=5000"
+            - "--workers=1"
+            - "--serve-artifacts"
             {{- if eq .Values.backendStore.type "sqlite" }}
             - "--backend-store-uri=sqlite:////mlflow/data/mlflow.db"
             {{- else }}
             - "--backend-store-uri=$(BACKEND_STORE_URI)"
             {{- end }}
             {{- if eq .Values.artifactStore.type "s3" }}
-            - "--default-artifact-root=s3://{{ .Values.artifactStore.s3.bucket }}/artifacts"
+            - "--artifacts-destination=s3://{{ required "artifactStore.s3.bucket is required for s3" .Values.artifactStore.s3.bucket }}/artifacts"
             {{- else }}
-            - "--default-artifact-root=/mlflow/data/artifacts"
+            - "--artifacts-destination=/mlflow/data/artifacts"
             {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
@@ -60,12 +72,12 @@ spec:
               port: 5000
             initialDelaySeconds: 20
             periodSeconds: 20
-          {{- if eq .Values.backendStore.type "sqlite" }}
+          {{- if or (eq .Values.backendStore.type "sqlite") (eq .Values.artifactStore.type "local") }}
           volumeMounts:
             - name: mlflow-data
               mountPath: /mlflow/data
           {{- end }}
-      {{- if eq .Values.backendStore.type "sqlite" }}
+      {{- if or (eq .Values.backendStore.type "sqlite") (eq .Values.artifactStore.type "local") }}
       volumes:
         - name: mlflow-data
           persistentVolumeClaim:

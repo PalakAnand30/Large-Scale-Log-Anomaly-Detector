@@ -3,16 +3,19 @@
 > Current checkpoint: offline and local Docker streaming measurements are complete.
 > See the [offline results](results/offline_report.md), [streaming results](results/streaming_report.md),
 > [local streaming runbook](docs/PHASE_C.md), and [progress checkpoint](PROGRESS.md).
-> Deployment manifests remain unvalidated; no AWS deployment was performed.
+> EKS/KEDA: manifests and a deployment runbook for EKS, validated locally; not deployed to AWS.
+> See the [manifest validation evidence](results/manifests_validation.json) and
+> [Phase D scope and runtime limitations](docs/PHASE_D.md).
 > The legacy quick start and deployment descriptions below are superseded by the current runbooks.
 
 Real-time log anomaly detection pipeline: Kafka → Spark Structured Streaming →
 Spark MLlib ensemble model (tracked in MLflow) → Flask dashboard, deployable locally
-via Docker Compose or to production on Amazon EKS via Helm + KEDA.
+via Docker Compose. EKS/KEDA deployment artifacts are reference manifests; see the
+[validation-only runbook](docs/PHASE_D.md).
 
 See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full phase
 breakdown and scope decisions, and [`docs/EKS_DEPLOYMENT.md`](docs/EKS_DEPLOYMENT.md)
-for the exact EKS deployment runbook.
+for the reference EKS deployment checklist and unresolved runtime prerequisites.
 
 ## Architecture
 
@@ -34,7 +37,7 @@ for the exact EKS deployment runbook.
 
 
                     ┌─────────────────────────────────────────────┐
-                    │         Production on EKS (real cost)        │
+                    │         Reference EKS (not deployed)        │
                     └─────────────────────────────────────────────┘
 
  [Kafka: raw-logs] --> [lag-consumer Deployment] --> [Kafka: raw-logs-validated] --> [SparkApplication (Spark Operator)] --> [Kafka: anomaly-results] --> [Flask Deployment]
@@ -106,10 +109,9 @@ docs/                    Implementation plan + EKS deployment runbook (Phase 9)
   re-promoting a better model doesn't require touching the streaming job's code.
 - **KEDA for lag-based autoscaling**, attached to a lightweight stateless lag-consumer
   tier rather than directly to Spark's executor pool — Spark's own driver/executor
-  model isn't a plain `Deployment` KEDA can scale by replica count; Spark instead uses
-  its own dynamic allocation for elastic executor scaling. Both mechanisms are present
-  in this project, each attached to the component it actually fits. See the design note
-  at the top of `k8s/keda-scaledobject.yaml` for the full reasoning.
+  model is not a plain `Deployment` KEDA can scale by replica count. The Spark chart
+  configures a fixed executor pool; dynamic allocation is not enabled. KEDA scaling
+  has not been exercised. See [the EKS runbook](docs/EKS_DEPLOYMENT.md).
 - **Spark Operator (`SparkApplication` CRD)** rather than hand-rolled Spark-on-K8s pod
   specs — the standard, documented way to run Spark natively on Kubernetes.
 

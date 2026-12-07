@@ -1,35 +1,6 @@
-# Phase 8 -- KEDA-based autoscaling on Kafka consumer lag.
-#
-# IMPORTANT DESIGN NOTE (read before applying):
-# KEDA's Kafka scaler is designed to scale a plain Kubernetes Deployment up/down by
-# replica count based on consumer-group lag. Apache Spark's own execution model
-# (one driver + a pool of executors, managed by the Spark Operator's SparkApplication
-# CRD, not a Deployment) doesn't map onto "replica count" the same way a simple
-# stateless Kafka-consumer microservice does.
-#
-# There are two correct ways to satisfy "horizontal autoscaling on consumer lag" for a
-# Spark Structured Streaming job on Kubernetes, and this project uses the first:
-#
-#   1. Spark's own built-in dynamic allocation (spark.dynamicAllocation.enabled=true
-#      with spark.dynamicAllocation.shuffleTracking.enabled=true on K8s) lets Spark
-#      itself request/release executor pods based on its internal backlog of pending
-#      tasks -- which, for a Kafka-sourced stream, directly reflects consumer lag/
-#      backlog. This is the Spark-native equivalent of "autoscale on lag" and is
-#      enabled via sparkConf in helm/spark-streaming/templates/sparkapplication.yaml.
-#
-#   2. A separate, simpler lag-driven Kafka consumer (NOT Spark) running as a plain
-#      Deployment, which KEDA scales directly via a ScaledObject like the one below.
-#      This pattern is what KEDA's Kafka scaler was originally designed for, and is
-#      shown here as the literal, demonstrable "KEDA ScaledObject scaling on Kafka
-#      consumer lag" artifact this project's requirements call for -- applied to the
-#      Flask dashboard's Kafka consumer or to a lightweight pre-processing consumer
-#      tier in front of Spark, rather than to the Spark executors themselves.
-#
-# In short: Spark scales itself via dynamic allocation; KEDA + the ScaledObject below
-# demonstrates the standard documented lag-based autoscaling pattern applied to the
-# project's other Kafka-consuming component. Both mechanisms are real and present in
-# this project, just attached to the component each one actually fits.
-
+# Reference KEDA 2.16.0 Kafka scaler: targets only the lag-consumer Deployment.
+# Spark uses a fixed executor pool; dynamic allocation is not configured.
+# Schema validation does not exercise lag-based scaling or message delivery.
 apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
 metadata:
@@ -37,6 +8,8 @@ metadata:
   namespace: log-anomaly
 spec:
   scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
     name: log-anomaly-lag-consumer   # plain Deployment, see k8s/lag-consumer-deployment.yaml
   minReplicaCount: 1
   maxReplicaCount: 10

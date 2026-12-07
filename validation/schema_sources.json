@@ -1,0 +1,93 @@
+{
+  "kubernetes_version": "1.30.0",
+  "kubernetes_schema_revision": "e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1",
+  "spark_operator_version": "2.0.0",
+  "keda_version": "2.16.0",
+  "eksctl_schema_version": "0.194.0",
+  "sources": [
+    {
+      "path": "validation/schemas/deployment.json",
+      "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/deployment-apps-v1.json",
+      "source_sha256": "eec9281764590b81aae81f0571790a1733e886585093e389f6bc03e233809763",
+      "sha256": "d916e5bd514c25cba0c9205bee2e5f84067ab6b5abec8cd4705929adadfc91f4",
+      "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+    },
+    {
+      "path": "validation/schemas/service.json",
+      "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/service-v1.json",
+      "source_sha256": "4de9eaf03191038e5b82edaed358d91abc474dd375c582d216b951c12934fbed",
+      "sha256": "51a1fc5c03ad266ec8e51ef65545e25a4b7caf42834a91ebfe2b82e5e0d9705b",
+      "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+    },
+    {
+      "path": "validation/schemas/ingress.json",
+      "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/ingress-networking-v1.json",
+      "source_sha256": "231dc74ae89766305b110d34730803434f9b4f29732fe3e083c7d936034d6740",
+      "sha256": "4cb0b9d821e3f2a355e354aaf55410ac996892adbb1e9ea55bcbfa0301cb8f58",
+      "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+    },
+    {
+      "path": "validation/schemas/horizontalpodautoscaler.json",
+      "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/horizontalpodautoscaler-autoscaling-v2.json",
+      "source_sha256": "75e74b614d909e1d0140f6a286d6d58876c9591917ebd3f8456f7c7646cb921f",
+      "sha256": "e66290f8da79977618fad6823af01563769d83eda44a4a94a7c209bb905b9856",
+      "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+    },
+    {
+      "path": "validation/schemas/persistentvolumeclaim.json",
+      "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/persistentvolumeclaim-v1.json",
+      "source_sha256": "237f0dde284c7c5d1eb79ecf90dfea1f786ad7883643351c31cb9a301d0ac7e0",
+      "sha256": "d2f60386f3d98e1b2684a58c202555a9d403b4b6d2b205aabea94a824f78e1da",
+      "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+    },
+    {
+      "path": "validation/schemas/serviceaccount.json",
+      "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/serviceaccount-v1.json",
+      "source_sha256": "30f37eecc08c8793b1b96f954986e48320a7d5c265bf3a00cefd8595c2c63b44",
+      "sha256": "a0077df80988e82a7ea173a19d5d219c346a09f3444353a461e2fb65efaead3a",
+      "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+    },
+    {
+      "path": "validation/schemas/role.json",
+      "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/role-rbac-v1.json",
+      "source_sha256": "dfe8fb03b1642f985b57b12edd1727b6867c13ed4b6761ef81bdd51b1d236711",
+      "sha256": "ee59c8577aa5e1294f25fe01edf33c89fa4bb888c82acbcee264e38aeed8c201",
+      "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+    },
+    {
+      "path": "validation/schemas/rolebinding.json",
+      "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/rolebinding-rbac-v1.json",
+      "source_sha256": "87ab620d0adddcd2803b92357fce2854af752326df8c5408a7588aae98b3031d",
+      "sha256": "7a54a36bc02adb071b093967072e4d51402d3c087e2a385106cb13a4bfc173a5",
+      "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+    },
+    {
+      "path": "validation/schemas/namespace.json",
+      "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/namespace-v1.json",
+      "source_sha256": "138cced5c47a317a9cce78a59a0d5f9e330f9b8a40f48077f5a3d9a6ce289e52",
+      "sha256": "ec1e031882a817de7a84bc35ba78dcd7fce5bd51ab90f5ae353536f8c042dd45",
+      "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+    },
+    {
+      "path": "validation/schemas/sparkapplication.json",
+      "url": "https://raw.githubusercontent.com/kubeflow/spark-operator/v2.0.0/config/crd/bases/sparkoperator.k8s.io_sparkapplications.yaml",
+      "source_sha256": "44b9562cf493a0af807d4d7ff3ac0990c0418ead9850bb51dda0f89efdd01e97",
+      "sha256": "3ce7714b83e99c578d3645fc9a819e1a7db5618793d2f1390f495fa151a90a3f",
+      "transformation": "Extracted served CRD openAPIV3Schema; removed prose; closed structured objects except explicit maps/preserve-unknown; standard metadata schema; pinned apiVersion/kind enums. Kubernetes admission/CEL/defaulting not emulated."
+    },
+    {
+      "path": "validation/schemas/scaledobject.json",
+      "url": "https://raw.githubusercontent.com/kedacore/keda/v2.16.0/config/crd/bases/keda.sh_scaledobjects.yaml",
+      "source_sha256": "3c91c5423e809a456e67fc47a85a095a2ade29dd00dfc96e92a3aa6d8e6a5526",
+      "sha256": "f18dff630cf3020b922eb9664c87cde13b61c38bd36fe303922ee919197d569a",
+      "transformation": "Extracted served CRD openAPIV3Schema; removed prose; closed structured objects except explicit maps/preserve-unknown; standard metadata schema; pinned apiVersion/kind enums. Kubernetes admission/CEL/defaulting not emulated."
+    },
+    {
+      "path": "validation/schemas/clusterconfig.json",
+      "url": "https://raw.githubusercontent.com/eksctl-io/eksctl/v0.194.0/pkg/apis/eksctl.io/v1alpha5/assets/schema.json",
+      "source_sha256": "847e6ab516de5e76de825147621a3939830a6d78f4f8e961b25c3e909178eec5",
+      "sha256": "9b9aafc06660911f8d1c56aba88dd5e16a5d57175a83458160ed4f6784e2b7ad",
+      "transformation": "Removed prose and closed structured objects; validated as eksctl configuration, not a Kubernetes API resource."
+    }
+  ]
+}

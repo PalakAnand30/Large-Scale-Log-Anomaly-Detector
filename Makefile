@@ -6,7 +6,7 @@ SEED ?= 42
 ANOMALY_PROB ?= 0.002
 EVENT_RATE ?= 2
 
-.PHONY: setup lint test data train evaluate up down stream-demo report
+.PHONY: setup lint test data train evaluate up down stream-demo report validate-manifests
 setup:
 	bash scripts/setup.sh
 lint:
@@ -14,7 +14,10 @@ lint:
 	$(RUN) ruff format --check .
 test:
 	mkdir -p results
-	$(RUN) pytest --junitxml=results/phase_c_tests.xml
+	$(RUN) pytest --junitxml=results/phase_d_tests.xml
+
+validate-manifests:
+	$(RUN) python -m scripts.validate_manifests
 
 data:
 	$(RUN) python -m feature_engineering.build_training_data --n-events $(N_EVENTS) --seed $(SEED) --anomaly-prob $(ANOMALY_PROB) --event-rate $(EVENT_RATE)

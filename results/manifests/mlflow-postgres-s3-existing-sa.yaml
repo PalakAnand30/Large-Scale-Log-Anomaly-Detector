@@ -1,0 +1,110 @@
+---
+# Source: mlflow-server/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: log-anomaly
+  name: mlflow-postgres-s3-existing-sa-mlflow
+  labels:
+    app: mlflow-server
+    release: mlflow-postgres-s3-existing-sa
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5000
+      targetPort: 5000
+      protocol: TCP
+  selector:
+    app: mlflow-server
+    release: mlflow-postgres-s3-existing-sa
+---
+# Source: mlflow-server/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: log-anomaly
+  name: mlflow-postgres-s3-existing-sa-mlflow
+  labels:
+    app: mlflow-server
+    release: mlflow-postgres-s3-existing-sa
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mlflow-server
+      release: mlflow-postgres-s3-existing-sa
+  template:
+    metadata:
+      labels:
+        app: mlflow-server
+        release: mlflow-postgres-s3-existing-sa
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      serviceAccountName: existing-mlflow
+      containers:
+        - name: mlflow
+          image: "example.invalid/log-anomaly/runtime:phase-c-121b3cb"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: AWS_DEFAULT_REGION
+              value: "us-east-1"
+            - name: BACKEND_STORE_URI
+              valueFrom:
+                secretKeyRef:
+                  name: mlflow-db-credentials
+                  key: connection-string
+          command: ["mlflow", "server"]
+          args:
+            - "--host=0.0.0.0"
+            - "--port=5000"
+            - "--workers=1"
+            - "--serve-artifacts"
+            - "--backend-store-uri=$(BACKEND_STORE_URI)"
+            - "--artifacts-destination=s3://schema-fixture/artifacts"
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+            requests:
+              cpu: 250m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+---
+# Source: mlflow-server/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  namespace: log-anomaly
+  name: mlflow-postgres-s3-existing-sa-mlflow
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+spec:
+  ingressClassName: "alb"
+  rules:
+    - host: mlflow.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mlflow-postgres-s3-existing-sa-mlflow
+                port:
+                  number: 5000

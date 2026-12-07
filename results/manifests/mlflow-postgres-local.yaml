@@ -1,0 +1,120 @@
+---
+# Source: mlflow-server/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  namespace: log-anomaly
+  name: mlflow-postgres-local-mlflow
+  labels:
+    app: mlflow-server
+    release: mlflow-postgres-local
+---
+# Source: mlflow-server/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  namespace: log-anomaly
+  name: mlflow-postgres-local-mlflow-pvc
+  labels:
+    app: mlflow-server
+    release: mlflow-postgres-local
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---
+# Source: mlflow-server/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: log-anomaly
+  name: mlflow-postgres-local-mlflow
+  labels:
+    app: mlflow-server
+    release: mlflow-postgres-local
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5000
+      targetPort: 5000
+      protocol: TCP
+  selector:
+    app: mlflow-server
+    release: mlflow-postgres-local
+---
+# Source: mlflow-server/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: log-anomaly
+  name: mlflow-postgres-local-mlflow
+  labels:
+    app: mlflow-server
+    release: mlflow-postgres-local
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mlflow-server
+      release: mlflow-postgres-local
+  template:
+    metadata:
+      labels:
+        app: mlflow-server
+        release: mlflow-postgres-local
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      serviceAccountName: mlflow-postgres-local-mlflow
+      containers:
+        - name: mlflow
+          image: "example.invalid/log-anomaly/runtime:phase-c-121b3cb"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: AWS_DEFAULT_REGION
+              value: "us-east-1"
+            - name: BACKEND_STORE_URI
+              valueFrom:
+                secretKeyRef:
+                  name: mlflow-db-credentials
+                  key: connection-string
+          command: ["mlflow", "server"]
+          args:
+            - "--host=0.0.0.0"
+            - "--port=5000"
+            - "--workers=1"
+            - "--serve-artifacts"
+            - "--backend-store-uri=$(BACKEND_STORE_URI)"
+            - "--artifacts-destination=/mlflow/data/artifacts"
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+            requests:
+              cpu: 250m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          volumeMounts:
+            - name: mlflow-data
+              mountPath: /mlflow/data
+      volumes:
+        - name: mlflow-data
+          persistentVolumeClaim:
+            claimName: mlflow-postgres-local-mlflow-pvc

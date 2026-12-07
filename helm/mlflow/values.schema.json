@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "backendStore": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "sqlite",
+            "postgres"
+          ]
+        }
+      }
+    },
+    "artifactStore": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "local",
+            "s3"
+          ]
+        }
+      }
+    },
+    "replicaCount": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

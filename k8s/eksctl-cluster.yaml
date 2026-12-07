@@ -1,16 +1,7 @@
-# Phase 8 -- EKS cluster spec (eksctl).
-#
-# This file is a REFERENCE, not something auto-applied by any script in this repo.
-# Provisioning an EKS cluster costs real money (control plane + worker nodes) the
-# moment it's applied. Run this deliberately, on your own AWS account, when ready:
-#
-#   eksctl create cluster -f k8s/eksctl-cluster.yaml
-#
-# Estimated cost: EKS control plane (~$0.10/hr) + 2x m5.xlarge nodes (~$0.384/hr
-# combined) = roughly $0.50-0.60/hr while running. Tear down with:
-#   eksctl delete cluster -f k8s/eksctl-cluster.yaml
-# when you're done, to stop being billed.
-
+# REFERENCE ONLY. Do not execute eksctl in this workflow.
+# Validated against eksctl v0.194.0 JSON schema, not the live AWS API.
+# Kubernetes 1.30 is an archived compatibility fixture, not an EKS version recommendation.
+# Reassess supported versions, IAM, networking, capacity and costs before any future use.
 apiVersion: eksctl.io/v1alpha5
 kind: ClusterConfig
 
@@ -25,7 +16,7 @@ iam:
 
 managedNodeGroups:
   - name: spark-and-apps
-    instanceType: m5.xlarge
+    instanceType: m6g.xlarge
     desiredCapacity: 2
     minSize: 2
     maxSize: 6
@@ -42,11 +33,3 @@ addons:
   - name: coredns
   - name: kube-proxy
   - name: aws-ebs-csi-driver
-
-# After cluster creation, install (in order):
-#   1. AWS Load Balancer Controller (for ALB Ingress used by mlflow/flask-dashboard charts)
-#   2. Spark Operator (kubeflow/spark-operator) -- required by helm/spark-streaming
-#   3. KEDA (kedacore/keda) -- required by k8s/keda-scaledobject.yaml
-#   4. Kafka (e.g. Strimzi operator, or Amazon MSK if you prefer a managed broker
-#      instead of running Kafka inside the cluster)
-# See docs/EKS_DEPLOYMENT.md for the exact commands.

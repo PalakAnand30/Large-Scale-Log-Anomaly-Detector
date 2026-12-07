@@ -1,11 +1,5 @@
-# Phase 8 -- the component KEDA's ScaledObject (keda-scaledobject.yaml) actually scales.
-#
-# A lightweight Kafka consumer that reads raw-logs and re-publishes a validated/
-# enriched copy to an internal topic ahead of Spark -- a common real-world pattern
-# (cheap fan-out/validation tier in front of an expensive Spark cluster) and a natural,
-# honest place to attach lag-based horizontal autoscaling, since unlike Spark's own
-# driver+executor model, this is a plain stateless Deployment that KEDA can scale
-# replica-by-replica in the way it was designed for.
+# Reference lag-validation tier for local schema checks; never deployed.
+# Image is an unpublished placeholder. Delivery/offset semantics remain untested.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -23,9 +17,12 @@ spec:
       labels:
         app: log-anomaly-lag-consumer
     spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
       containers:
         - name: lag-consumer
-          image: "<YOUR_ECR_REPO>/log-anomaly-lag-consumer:latest"
+          image: "example.invalid/log-anomaly/runtime:phase-c-121b3cb"
+          command: ["python", "-m", "ingestion.lag_consumer"]
           env:
             - name: KAFKA_BOOTSTRAP_SERVERS
               value: "kafka-bootstrap.kafka.svc.cluster.local:9092"
@@ -33,6 +30,8 @@ spec:
               value: "log-anomaly-consumers"
             - name: SOURCE_TOPIC
               value: "raw-logs"
+            - name: SINK_TOPIC
+              value: "raw-logs-validated"
           resources:
             requests:
               cpu: 100m
@@ -40,6 +39,7 @@ spec:
             limits:
               cpu: 250m
               memory: 256Mi
+          # Process-only readiness; does not prove Kafka connectivity or delivery.
           readinessProbe:
             exec:
               command: ["python3", "-c", "exit(0)"]

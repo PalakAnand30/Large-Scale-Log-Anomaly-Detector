@@ -3,8 +3,9 @@
 # to point at RDS (Postgres) and S3 instead of the local-dev SQLite/PVC defaults.
 
 image:
-  repository: <YOUR_ECR_REPO>/log-anomaly-mlflow
-  tag: latest
+  # Unpublished example: replace with a registry image built from Dockerfile.runtime.
+  repository: example.invalid/log-anomaly/runtime
+  tag: phase-c-121b3cb
   pullPolicy: IfNotPresent
 
 replicaCount: 1
@@ -45,6 +46,7 @@ artifactStore:
 
 serviceAccount:
   create: true
+  name: "" # Required when create=false; an existing account in the release namespace.
   annotations: {}
     # eks.amazonaws.com/role-arn: arn:aws:iam::<ACCOUNT_ID>:role/mlflow-s3-access
 

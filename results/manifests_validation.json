@@ -1,0 +1,718 @@
+{
+  "generated_at": "2026-12-07T10:27:44.025933+00:00",
+  "scope": "local static validation only",
+  "cluster_accessed": false,
+  "deployed": false,
+  "tools": {
+    "helm": {
+      "command": [
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+        "version",
+        "--short"
+      ],
+      "exit_code": 0,
+      "stdout": "v3.16.4+g7877b45\n",
+      "stderr": "WARNING: Kubernetes configuration file is group-readable. This is insecure. Location: /dev/null\nWARNING: Kubernetes configuration file is world-readable. This is insecure. Location: /dev/null\n"
+    },
+    "kubeconform": {
+      "command": [
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/kubeconform",
+        "-v"
+      ],
+      "exit_code": 0,
+      "stdout": "v0.6.7\n",
+      "stderr": ""
+    }
+  },
+  "schema_provenance": {
+    "kubernetes_version": "1.30.0",
+    "kubernetes_schema_revision": "e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1",
+    "spark_operator_version": "2.0.0",
+    "keda_version": "2.16.0",
+    "eksctl_schema_version": "0.194.0",
+    "sources": [
+      {
+        "path": "validation/schemas/deployment.json",
+        "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/deployment-apps-v1.json",
+        "source_sha256": "eec9281764590b81aae81f0571790a1733e886585093e389f6bc03e233809763",
+        "sha256": "d916e5bd514c25cba0c9205bee2e5f84067ab6b5abec8cd4705929adadfc91f4",
+        "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+      },
+      {
+        "path": "validation/schemas/service.json",
+        "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/service-v1.json",
+        "source_sha256": "4de9eaf03191038e5b82edaed358d91abc474dd375c582d216b951c12934fbed",
+        "sha256": "51a1fc5c03ad266ec8e51ef65545e25a4b7caf42834a91ebfe2b82e5e0d9705b",
+        "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+      },
+      {
+        "path": "validation/schemas/ingress.json",
+        "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/ingress-networking-v1.json",
+        "source_sha256": "231dc74ae89766305b110d34730803434f9b4f29732fe3e083c7d936034d6740",
+        "sha256": "4cb0b9d821e3f2a355e354aaf55410ac996892adbb1e9ea55bcbfa0301cb8f58",
+        "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+      },
+      {
+        "path": "validation/schemas/horizontalpodautoscaler.json",
+        "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/horizontalpodautoscaler-autoscaling-v2.json",
+        "source_sha256": "75e74b614d909e1d0140f6a286d6d58876c9591917ebd3f8456f7c7646cb921f",
+        "sha256": "e66290f8da79977618fad6823af01563769d83eda44a4a94a7c209bb905b9856",
+        "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+      },
+      {
+        "path": "validation/schemas/persistentvolumeclaim.json",
+        "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/persistentvolumeclaim-v1.json",
+        "source_sha256": "237f0dde284c7c5d1eb79ecf90dfea1f786ad7883643351c31cb9a301d0ac7e0",
+        "sha256": "d2f60386f3d98e1b2684a58c202555a9d403b4b6d2b205aabea94a824f78e1da",
+        "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+      },
+      {
+        "path": "validation/schemas/serviceaccount.json",
+        "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/serviceaccount-v1.json",
+        "source_sha256": "30f37eecc08c8793b1b96f954986e48320a7d5c265bf3a00cefd8595c2c63b44",
+        "sha256": "a0077df80988e82a7ea173a19d5d219c346a09f3444353a461e2fb65efaead3a",
+        "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+      },
+      {
+        "path": "validation/schemas/role.json",
+        "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/role-rbac-v1.json",
+        "source_sha256": "dfe8fb03b1642f985b57b12edd1727b6867c13ed4b6761ef81bdd51b1d236711",
+        "sha256": "ee59c8577aa5e1294f25fe01edf33c89fa4bb888c82acbcee264e38aeed8c201",
+        "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+      },
+      {
+        "path": "validation/schemas/rolebinding.json",
+        "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/rolebinding-rbac-v1.json",
+        "source_sha256": "87ab620d0adddcd2803b92357fce2854af752326df8c5408a7588aae98b3031d",
+        "sha256": "7a54a36bc02adb071b093967072e4d51402d3c087e2a385106cb13a4bfc173a5",
+        "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+      },
+      {
+        "path": "validation/schemas/namespace.json",
+        "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.30.0-standalone-strict/namespace-v1.json",
+        "source_sha256": "138cced5c47a317a9cce78a59a0d5f9e330f9b8a40f48077f5a3d9a6ce289e52",
+        "sha256": "ec1e031882a817de7a84bc35ba78dcd7fce5bd51ab90f5ae353536f8c042dd45",
+        "transformation": "Removed prose descriptions/titles/examples; validation keywords unchanged."
+      },
+      {
+        "path": "validation/schemas/sparkapplication.json",
+        "url": "https://raw.githubusercontent.com/kubeflow/spark-operator/v2.0.0/config/crd/bases/sparkoperator.k8s.io_sparkapplications.yaml",
+        "source_sha256": "44b9562cf493a0af807d4d7ff3ac0990c0418ead9850bb51dda0f89efdd01e97",
+        "sha256": "3ce7714b83e99c578d3645fc9a819e1a7db5618793d2f1390f495fa151a90a3f",
+        "transformation": "Extracted served CRD openAPIV3Schema; removed prose; closed structured objects except explicit maps/preserve-unknown; standard metadata schema; pinned apiVersion/kind enums. Kubernetes admission/CEL/defaulting not emulated."
+      },
+      {
+        "path": "validation/schemas/scaledobject.json",
+        "url": "https://raw.githubusercontent.com/kedacore/keda/v2.16.0/config/crd/bases/keda.sh_scaledobjects.yaml",
+        "source_sha256": "3c91c5423e809a456e67fc47a85a095a2ade29dd00dfc96e92a3aa6d8e6a5526",
+        "sha256": "f18dff630cf3020b922eb9664c87cde13b61c38bd36fe303922ee919197d569a",
+        "transformation": "Extracted served CRD openAPIV3Schema; removed prose; closed structured objects except explicit maps/preserve-unknown; standard metadata schema; pinned apiVersion/kind enums. Kubernetes admission/CEL/defaulting not emulated."
+      },
+      {
+        "path": "validation/schemas/clusterconfig.json",
+        "url": "https://raw.githubusercontent.com/eksctl-io/eksctl/v0.194.0/pkg/apis/eksctl.io/v1alpha5/assets/schema.json",
+        "source_sha256": "847e6ab516de5e76de825147621a3939830a6d78f4f8e961b25c3e909178eec5",
+        "sha256": "9b9aafc06660911f8d1c56aba88dd5e16a5d57175a83458160ed4f6784e2b7ad",
+        "transformation": "Removed prose and closed structured objects; validated as eksctl configuration, not a Kubernetes API resource."
+      }
+    ]
+  },
+  "profiles": [
+    {
+      "name": "dashboard-default",
+      "chart": "flask-dashboard",
+      "overrides": {},
+      "lint": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+          "lint",
+          "--strict",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/flask-dashboard",
+          "--namespace",
+          "log-anomaly",
+          "--kube-version",
+          "1.30.0"
+        ],
+        "exit_code": 0,
+        "stdout": "==> Linting /Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/flask-dashboard\n[INFO] Chart.yaml: icon is recommended\n\n1 chart(s) linted, 0 chart(s) failed\n",
+        "stderr": "WARNING: Kubernetes configuration file is group-readable. This is insecure. Location: /dev/null\nWARNING: Kubernetes configuration file is world-readable. This is insecure. Location: /dev/null\n"
+      },
+      "render_command": [
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+        "template",
+        "dashboard-default",
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/flask-dashboard",
+        "--namespace",
+        "log-anomaly",
+        "--kube-version",
+        "1.30.0"
+      ],
+      "path": "results/manifests/dashboard-default.yaml",
+      "sha256": "8fe1319c44fab68055619004196619101f4b37fdba629910fa4b8c202681fd2b",
+      "validation": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/kubeconform",
+          "-strict",
+          "-summary",
+          "-output",
+          "json",
+          "-kubernetes-version",
+          "1.30.0",
+          "-schema-location",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/validation/schemas/{{.ResourceKind}}.json",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/results/manifests/dashboard-default.yaml"
+        ],
+        "exit_code": 0,
+        "stdout": "{\n  \"resources\": [],\n  \"summary\": {\n    \"valid\": 3,\n    \"invalid\": 0,\n    \"errors\": 0,\n    \"skipped\": 0\n  }\n}\n",
+        "stderr": ""
+      },
+      "summary": {
+        "valid": 3,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "dashboard-ingress-fixed",
+      "chart": "flask-dashboard",
+      "overrides": {
+        "ingress.enabled": true,
+        "horizontalPodAutoscaler.enabled": false
+      },
+      "lint": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+          "lint",
+          "--strict",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/flask-dashboard",
+          "--namespace",
+          "log-anomaly",
+          "--kube-version",
+          "1.30.0",
+          "--set",
+          "horizontalPodAutoscaler.enabled=false",
+          "--set",
+          "ingress.enabled=true"
+        ],
+        "exit_code": 0,
+        "stdout": "==> Linting /Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/flask-dashboard\n[INFO] Chart.yaml: icon is recommended\n\n1 chart(s) linted, 0 chart(s) failed\n",
+        "stderr": "WARNING: Kubernetes configuration file is group-readable. This is insecure. Location: /dev/null\nWARNING: Kubernetes configuration file is world-readable. This is insecure. Location: /dev/null\n"
+      },
+      "render_command": [
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+        "template",
+        "dashboard-ingress-fixed",
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/flask-dashboard",
+        "--namespace",
+        "log-anomaly",
+        "--kube-version",
+        "1.30.0",
+        "--set",
+        "horizontalPodAutoscaler.enabled=false",
+        "--set",
+        "ingress.enabled=true"
+      ],
+      "path": "results/manifests/dashboard-ingress-fixed.yaml",
+      "sha256": "2f5205a77a6594f2eb727082f908956a43345c4b8a71f36908363aab63f17b7e",
+      "validation": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/kubeconform",
+          "-strict",
+          "-summary",
+          "-output",
+          "json",
+          "-kubernetes-version",
+          "1.30.0",
+          "-schema-location",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/validation/schemas/{{.ResourceKind}}.json",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/results/manifests/dashboard-ingress-fixed.yaml"
+        ],
+        "exit_code": 0,
+        "stdout": "{\n  \"resources\": [],\n  \"summary\": {\n    \"valid\": 3,\n    \"invalid\": 0,\n    \"errors\": 0,\n    \"skipped\": 0\n  }\n}\n",
+        "stderr": ""
+      },
+      "summary": {
+        "valid": 3,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "mlflow-sqlite-local",
+      "chart": "mlflow",
+      "overrides": {},
+      "lint": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+          "lint",
+          "--strict",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/mlflow",
+          "--namespace",
+          "log-anomaly",
+          "--kube-version",
+          "1.30.0"
+        ],
+        "exit_code": 0,
+        "stdout": "==> Linting /Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/mlflow\n[INFO] Chart.yaml: icon is recommended\n\n1 chart(s) linted, 0 chart(s) failed\n",
+        "stderr": "WARNING: Kubernetes configuration file is group-readable. This is insecure. Location: /dev/null\nWARNING: Kubernetes configuration file is world-readable. This is insecure. Location: /dev/null\n"
+      },
+      "render_command": [
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+        "template",
+        "mlflow-sqlite-local",
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/mlflow",
+        "--namespace",
+        "log-anomaly",
+        "--kube-version",
+        "1.30.0"
+      ],
+      "path": "results/manifests/mlflow-sqlite-local.yaml",
+      "sha256": "65cbdf1fed4df90d93ce28edffad4544c6cc4f5e37de4d4f95081a8d0d475adc",
+      "validation": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/kubeconform",
+          "-strict",
+          "-summary",
+          "-output",
+          "json",
+          "-kubernetes-version",
+          "1.30.0",
+          "-schema-location",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/validation/schemas/{{.ResourceKind}}.json",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/results/manifests/mlflow-sqlite-local.yaml"
+        ],
+        "exit_code": 0,
+        "stdout": "{\n  \"resources\": [],\n  \"summary\": {\n    \"valid\": 4,\n    \"invalid\": 0,\n    \"errors\": 0,\n    \"skipped\": 0\n  }\n}\n",
+        "stderr": ""
+      },
+      "summary": {
+        "valid": 4,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "mlflow-postgres-local",
+      "chart": "mlflow",
+      "overrides": {
+        "backendStore.type": "postgres"
+      },
+      "lint": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+          "lint",
+          "--strict",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/mlflow",
+          "--namespace",
+          "log-anomaly",
+          "--kube-version",
+          "1.30.0",
+          "--set",
+          "backendStore.type=postgres"
+        ],
+        "exit_code": 0,
+        "stdout": "==> Linting /Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/mlflow\n[INFO] Chart.yaml: icon is recommended\n\n1 chart(s) linted, 0 chart(s) failed\n",
+        "stderr": "WARNING: Kubernetes configuration file is group-readable. This is insecure. Location: /dev/null\nWARNING: Kubernetes configuration file is world-readable. This is insecure. Location: /dev/null\n"
+      },
+      "render_command": [
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+        "template",
+        "mlflow-postgres-local",
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/mlflow",
+        "--namespace",
+        "log-anomaly",
+        "--kube-version",
+        "1.30.0",
+        "--set",
+        "backendStore.type=postgres"
+      ],
+      "path": "results/manifests/mlflow-postgres-local.yaml",
+      "sha256": "5f29de950f5e254c80625ede56adcc52d15db3a506ca5cf7b0d6f073be012b39",
+      "validation": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/kubeconform",
+          "-strict",
+          "-summary",
+          "-output",
+          "json",
+          "-kubernetes-version",
+          "1.30.0",
+          "-schema-location",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/validation/schemas/{{.ResourceKind}}.json",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/results/manifests/mlflow-postgres-local.yaml"
+        ],
+        "exit_code": 0,
+        "stdout": "{\n  \"resources\": [],\n  \"summary\": {\n    \"valid\": 4,\n    \"invalid\": 0,\n    \"errors\": 0,\n    \"skipped\": 0\n  }\n}\n",
+        "stderr": ""
+      },
+      "summary": {
+        "valid": 4,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "mlflow-sqlite-s3",
+      "chart": "mlflow",
+      "overrides": {
+        "artifactStore.type": "s3",
+        "artifactStore.s3.bucket": "schema-fixture"
+      },
+      "lint": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+          "lint",
+          "--strict",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/mlflow",
+          "--namespace",
+          "log-anomaly",
+          "--kube-version",
+          "1.30.0",
+          "--set",
+          "artifactStore.s3.bucket=schema-fixture",
+          "--set",
+          "artifactStore.type=s3"
+        ],
+        "exit_code": 0,
+        "stdout": "==> Linting /Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/mlflow\n[INFO] Chart.yaml: icon is recommended\n\n1 chart(s) linted, 0 chart(s) failed\n",
+        "stderr": "WARNING: Kubernetes configuration file is group-readable. This is insecure. Location: /dev/null\nWARNING: Kubernetes configuration file is world-readable. This is insecure. Location: /dev/null\n"
+      },
+      "render_command": [
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+        "template",
+        "mlflow-sqlite-s3",
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/mlflow",
+        "--namespace",
+        "log-anomaly",
+        "--kube-version",
+        "1.30.0",
+        "--set",
+        "artifactStore.s3.bucket=schema-fixture",
+        "--set",
+        "artifactStore.type=s3"
+      ],
+      "path": "results/manifests/mlflow-sqlite-s3.yaml",
+      "sha256": "85207228b3443b7c18a39ff349dc12704f2552aa330cc41d175013a2c1ad03ee",
+      "validation": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/kubeconform",
+          "-strict",
+          "-summary",
+          "-output",
+          "json",
+          "-kubernetes-version",
+          "1.30.0",
+          "-schema-location",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/validation/schemas/{{.ResourceKind}}.json",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/results/manifests/mlflow-sqlite-s3.yaml"
+        ],
+        "exit_code": 0,
+        "stdout": "{\n  \"resources\": [],\n  \"summary\": {\n    \"valid\": 4,\n    \"invalid\": 0,\n    \"errors\": 0,\n    \"skipped\": 0\n  }\n}\n",
+        "stderr": ""
+      },
+      "summary": {
+        "valid": 4,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "mlflow-postgres-s3-existing-sa",
+      "chart": "mlflow",
+      "overrides": {
+        "backendStore.type": "postgres",
+        "artifactStore.type": "s3",
+        "artifactStore.s3.bucket": "schema-fixture",
+        "serviceAccount.create": false,
+        "serviceAccount.name": "existing-mlflow",
+        "ingress.enabled": true
+      },
+      "lint": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+          "lint",
+          "--strict",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/mlflow",
+          "--namespace",
+          "log-anomaly",
+          "--kube-version",
+          "1.30.0",
+          "--set",
+          "artifactStore.s3.bucket=schema-fixture",
+          "--set",
+          "artifactStore.type=s3",
+          "--set",
+          "backendStore.type=postgres",
+          "--set",
+          "ingress.enabled=true",
+          "--set",
+          "serviceAccount.create=false",
+          "--set",
+          "serviceAccount.name=existing-mlflow"
+        ],
+        "exit_code": 0,
+        "stdout": "==> Linting /Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/mlflow\n[INFO] Chart.yaml: icon is recommended\n\n1 chart(s) linted, 0 chart(s) failed\n",
+        "stderr": "WARNING: Kubernetes configuration file is group-readable. This is insecure. Location: /dev/null\nWARNING: Kubernetes configuration file is world-readable. This is insecure. Location: /dev/null\n"
+      },
+      "render_command": [
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+        "template",
+        "mlflow-postgres-s3-existing-sa",
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/mlflow",
+        "--namespace",
+        "log-anomaly",
+        "--kube-version",
+        "1.30.0",
+        "--set",
+        "artifactStore.s3.bucket=schema-fixture",
+        "--set",
+        "artifactStore.type=s3",
+        "--set",
+        "backendStore.type=postgres",
+        "--set",
+        "ingress.enabled=true",
+        "--set",
+        "serviceAccount.create=false",
+        "--set",
+        "serviceAccount.name=existing-mlflow"
+      ],
+      "path": "results/manifests/mlflow-postgres-s3-existing-sa.yaml",
+      "sha256": "6aec3b089b94afe7142b713d5544e1730aa52f35516902ab519c83b28fdda3bc",
+      "validation": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/kubeconform",
+          "-strict",
+          "-summary",
+          "-output",
+          "json",
+          "-kubernetes-version",
+          "1.30.0",
+          "-schema-location",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/validation/schemas/{{.ResourceKind}}.json",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/results/manifests/mlflow-postgres-s3-existing-sa.yaml"
+        ],
+        "exit_code": 0,
+        "stdout": "{\n  \"resources\": [],\n  \"summary\": {\n    \"valid\": 3,\n    \"invalid\": 0,\n    \"errors\": 0,\n    \"skipped\": 0\n  }\n}\n",
+        "stderr": ""
+      },
+      "summary": {
+        "valid": 3,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "spark-default",
+      "chart": "spark-streaming",
+      "overrides": {},
+      "lint": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+          "lint",
+          "--strict",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/spark-streaming",
+          "--namespace",
+          "log-anomaly",
+          "--kube-version",
+          "1.30.0"
+        ],
+        "exit_code": 0,
+        "stdout": "==> Linting /Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/spark-streaming\n[INFO] Chart.yaml: icon is recommended\n\n1 chart(s) linted, 0 chart(s) failed\n",
+        "stderr": "WARNING: Kubernetes configuration file is group-readable. This is insecure. Location: /dev/null\nWARNING: Kubernetes configuration file is world-readable. This is insecure. Location: /dev/null\n"
+      },
+      "render_command": [
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/helm",
+        "template",
+        "spark-default",
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/helm/spark-streaming",
+        "--namespace",
+        "log-anomaly",
+        "--kube-version",
+        "1.30.0"
+      ],
+      "path": "results/manifests/spark-default.yaml",
+      "sha256": "bf117013f8bab52d287b2ee151e90a60e94be39c0dadb7744304bcb31e89c67d",
+      "validation": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/kubeconform",
+          "-strict",
+          "-summary",
+          "-output",
+          "json",
+          "-kubernetes-version",
+          "1.30.0",
+          "-schema-location",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/validation/schemas/{{.ResourceKind}}.json",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/results/manifests/spark-default.yaml"
+        ],
+        "exit_code": 0,
+        "stdout": "{\n  \"resources\": [],\n  \"summary\": {\n    \"valid\": 4,\n    \"invalid\": 0,\n    \"errors\": 0,\n    \"skipped\": 0\n  }\n}\n",
+        "stderr": ""
+      },
+      "summary": {
+        "valid": 4,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "plain_manifests": {
+    "k8s/namespace.yaml": {
+      "sha256": "4f9b69347861bbfadd5f12d0888de91a5ddc3f8dc6ba24ede2293d1bf2bd19d0",
+      "validation": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/kubeconform",
+          "-strict",
+          "-summary",
+          "-output",
+          "json",
+          "-kubernetes-version",
+          "1.30.0",
+          "-schema-location",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/validation/schemas/{{.ResourceKind}}.json",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/k8s/namespace.yaml"
+        ],
+        "exit_code": 0,
+        "stdout": "{\n  \"resources\": [],\n  \"summary\": {\n    \"valid\": 1,\n    \"invalid\": 0,\n    \"errors\": 0,\n    \"skipped\": 0\n  }\n}\n",
+        "stderr": ""
+      },
+      "summary": {
+        "valid": 1,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "k8s/lag-consumer-deployment.yaml": {
+      "sha256": "3a8be0ec697164065604deeac4ac9f827403bce411b6f14ff2375e115c16710a",
+      "validation": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/kubeconform",
+          "-strict",
+          "-summary",
+          "-output",
+          "json",
+          "-kubernetes-version",
+          "1.30.0",
+          "-schema-location",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/validation/schemas/{{.ResourceKind}}.json",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/k8s/lag-consumer-deployment.yaml"
+        ],
+        "exit_code": 0,
+        "stdout": "{\n  \"resources\": [],\n  \"summary\": {\n    \"valid\": 1,\n    \"invalid\": 0,\n    \"errors\": 0,\n    \"skipped\": 0\n  }\n}\n",
+        "stderr": ""
+      },
+      "summary": {
+        "valid": 1,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "k8s/keda-scaledobject.yaml": {
+      "sha256": "3417a85bfa72904be955f73bbe4f7dcea187d8364e768cdd4e25b8b542539083",
+      "validation": {
+        "command": [
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/kubeconform",
+          "-strict",
+          "-summary",
+          "-output",
+          "json",
+          "-kubernetes-version",
+          "1.30.0",
+          "-schema-location",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/validation/schemas/{{.ResourceKind}}.json",
+          "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/k8s/keda-scaledobject.yaml"
+        ],
+        "exit_code": 0,
+        "stdout": "{\n  \"resources\": [],\n  \"summary\": {\n    \"valid\": 1,\n    \"invalid\": 0,\n    \"errors\": 0,\n    \"skipped\": 0\n  }\n}\n",
+        "stderr": ""
+      },
+      "summary": {
+        "valid": 1,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "eksctl_configuration": {
+    "path": "k8s/eksctl-cluster.yaml",
+    "sha256": "a96806f871b573ad2fb8e04235e6eac64fd7dfdd364e0e7259acf1471c49000f",
+    "validation": {
+      "command": [
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/.tools/bin/kubeconform",
+        "-strict",
+        "-summary",
+        "-output",
+        "json",
+        "-kubernetes-version",
+        "1.30.0",
+        "-schema-location",
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/validation/schemas/{{.ResourceKind}}.json",
+        "/Users/palakanand/Desktop/My Projects/Log Anomaly Detector/k8s/eksctl-cluster.yaml"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"resources\": [],\n  \"summary\": {\n    \"valid\": 1,\n    \"invalid\": 0,\n    \"errors\": 0,\n    \"skipped\": 0\n  }\n}\n",
+      "stderr": ""
+    },
+    "summary": {
+      "valid": 1,
+      "invalid": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "note": "eksctl configuration schema only; not a Kubernetes API resource or live AWS validation"
+  },
+  "source_sha256": {
+    "helm/flask-dashboard/Chart.yaml": "279dced59ec6d9ae5df129d3f17eeaf85cfb7c0dc7de850df55e4fc96caa9145",
+    "helm/flask-dashboard/templates/deployment.yaml": "4410307edba67beb15574a049be6d8cbb87d0a4ba4081fe24f3859592b5769ae",
+    "helm/flask-dashboard/templates/hpa.yaml": "a6c12e14885414dbf6708d5203df6861238f61354701795f51d6059600313529",
+    "helm/flask-dashboard/templates/ingress.yaml": "15d4a8a5e97142771f9229ff5bfc65bbf8a9aaf943d9cde36775172ae28f2232",
+    "helm/flask-dashboard/templates/service.yaml": "b34b8e55171f2905b92ae27620e20c660ac83538ca63b8a97c40b4d3f66ffebd",
+    "helm/flask-dashboard/values.yaml": "d28777d7e927e82843f8210e2d9e0f6ad5817b08b6a64ddf959e0b958345653d",
+    "helm/mlflow/Chart.yaml": "31031643a12594115c990976a5d7bdef801336836f75915e4f176c25d13aea9c",
+    "helm/mlflow/templates/deployment.yaml": "96d27d13c4a664c368d87e780bc2b43b60390ca6095233d7c4390ac790a73907",
+    "helm/mlflow/templates/ingress.yaml": "912d1bb291296ee2fac439217ede67b2ce1aae4628c13f4f5487161e4ba9f8c8",
+    "helm/mlflow/templates/pvc.yaml": "077f29eecb342dd70f194f6d852372eb5f6545782fbbd0c44cb75fb088875586",
+    "helm/mlflow/templates/service.yaml": "52c7303b2a442860e9cf338185eed27ad2ed908a2fe55af8394903e0f468b3ca",
+    "helm/mlflow/templates/serviceaccount.yaml": "1b6bef569a6e600945619dfd80d9cdc8f1a724f920a23a67905ead2d43f95b40",
+    "helm/mlflow/values.schema.json": "501f4d2678312e3956b2b8ca467bb9a73c736386e35f31641f56e529cfc73240",
+    "helm/mlflow/values.yaml": "389685a00f9f060cd0da3358717a44961c68936e40fdf3392b185d813458bc5b",
+    "helm/spark-streaming/Chart.yaml": "e81f89e96293e96356739d0a9420622ea3154c5d5ceeb49ab2974bf7608f10b0",
+    "helm/spark-streaming/templates/rbac.yaml": "3a003b51e83b8c259553b2c504014569c69fa62ce2668c38d9ecb0156d837b4f",
+    "helm/spark-streaming/templates/sparkapplication.yaml": "5e24e3422397f4ad0444ff8492cb046c344e6e3d7ddb397ca3a11aa4b2112ae3",
+    "helm/spark-streaming/values.yaml": "f2024d31c3df7b2f7c7a57aaf6542679fd064ddd166ac6595c852faff5e75ac3",
+    "scripts/validate_manifests.py": "b30e7085496784cf2012ee32f15811577022ef94b82fd24e4559da9bf0b4c57b"
+  },
+  "total_validated_documents": 28,
+  "not_exercised": [
+    "kind or any Kubernetes cluster",
+    "AWS/EKS APIs or resources",
+    "image pull/startup or distributed Spark execution",
+    "operators/webhooks/CEL/defaulting/reconciliation",
+    "KEDA/HPA scaling under load",
+    "Kafka delivery, model bootstrap, PVC provisioning, IAM/IRSA, S3 or Postgres"
+  ],
+  "saved_test_suite": {
+    "path": "results/phase_d_tests.xml",
+    "sha256": "f792d4889778229fb173bfeeb998ac518dce4396e533efa37753c4523f43ba12",
+    "summary": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "46",
+      "time": "23.099",
+      "timestamp": "2026-12-07T10:25:36.606723+00:00",
+      "hostname": "Palaks-MacBook-Air-90.local"
+    }
+  }
+}

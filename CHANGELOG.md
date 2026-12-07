@@ -1,5 +1,22 @@
 # Changelog
 
+## Phase D — 2026-12-07
+
+- Installed approved checksum-pinned project-local Helm/kubeconform; no system install,
+  kind cluster, AWS resource or deployment was used.
+- Added offline strict schemas with pinned provenance/hashes, a repeatable
+  `make validate-manifests` target, rendered manifests and saved/generated reports.
+- Linted/rendered every chart across storage, ServiceAccount, HPA and Ingress branches;
+  checked all plain Kubernetes manifests and the separate eksctl configuration schema.
+- Fixed MLflow PVC conditions, artifact proxying, existing ServiceAccount selection and
+  invalid configuration guards; added explicit workload commands, namespaces, arm64
+  scheduling, bounded Spark resources and modern Ingress class fields.
+- Checked service/Ingress/HPA/storage/RBAC/KEDA references and added storage/invalid-value/
+  custom-schema regression tests. All tests ran without skips after tool installation.
+- Replaced unsupported deployment/dynamic-allocation wording with validation-only
+  claims and documented unresolved Spark/bootstrap/storage/controller prerequisites.
+- Preserved offline/streaming measurements and stopped before Phase E; no push.
+
 ## Phase C — 2026-12-06
 
 - Ran the full local arm64 Kafka/MLflow/Spark/dashboard stack with digest-pinned bases,
