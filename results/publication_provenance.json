@@ -1,0 +1,25 @@
+{
+  "inputs": {
+    "results/phase_a_metrics.json": "71142c93b476acd813944da1c35af8c223a2a0286d20c1e96b416d569b63b6dd",
+    "results/offline_metrics.json": "4f7a5d799be59d8e1652b5ca9d06fe152a25e0d76f88a4f06a3d2108f32b857d",
+    "results/streaming_metrics.json": "a791cbb3f87a06e3f606c3fd3aab78d7ef5c980694c9b9c653468f229d2ab668",
+    "results/manifests_validation.json": "96692cec34986f70b9b54acc95ebe5e41a1961cfbb6f64c5e28da6b9829dec4b",
+    "results/publication_config.json": "d949d46b583d8d6682312ae4d6ae7cfcb86274d4de85f62d17c75edfb3bca4ee",
+    "results/training_runs.json": "98a5d79009d361dbe74a744e88bbaa7c43fab69e760db13f7a6ff80eaca61b71",
+    "docs/README.template.md": "e1113f4e5d049d44ae372a2849b2323f2d812bcdb1f66827585395764b60075d"
+  },
+  "sections": {
+    "headline/offline/held-out/labels/leakage/delays": "results/offline_metrics.json#/scenarios and /selection, /bootstrap, /leakage_comparison",
+    "dataset/window/feature/label settings": "results/phase_a_metrics.json#/dataset",
+    "streaming/latency/replay/load/resources": "results/streaming_metrics.json#/primary, /load_tests, /sampled_resources, /docker_environment",
+    "manifest counts": "results/manifests_validation.json#/profiles, /total_validated_documents",
+    "Spark/diagnostic threshold": "results/training_runs.json#/spark_config, /scenarios/leakage_random_80/models/ensemble/threshold",
+    "technical reproduction settings": "results/publication_config.json (configuration, not measurements)"
+  },
+  "generator_sha256": "c3bd6a119b0aea12079f5d859f1c0f8da8eb8ff43b13091a77de9d7f128feb4b",
+  "outputs": {
+    "README.md": "7d477f43c6b2a4be3db1165773b5d55a7d72d0f3eca779909f9047bb755ef4ab",
+    "results/cv_bullets.md": "d041bc4a20265d81d1840e2546e39c9e1d707b3f17e39ec4cdaa8579030d38a8"
+  },
+  "smoke_results_used_for_headlines": false
+}

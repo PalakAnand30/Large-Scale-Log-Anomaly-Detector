@@ -1,6 +1,6 @@
 # Phase D manifest validation result
 
-Generated from `results/manifests_validation.json` (2026-12-07T10:27:44.025933+00:00).
+Generated from `results/manifests_validation.json` (2026-12-07T10:45:19.905884+00:00).
 
 Passed 7 Helm lint/template profiles and strict local schemas for 28 Kubernetes documents across those profiles and the plain manifests. Repeated profile resources are counted separately. The eksctl ClusterConfig passed its separate configuration schema.
 

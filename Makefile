@@ -6,7 +6,7 @@ SEED ?= 42
 ANOMALY_PROB ?= 0.002
 EVENT_RATE ?= 2
 
-.PHONY: setup lint test data train evaluate up down stream-demo report validate-manifests
+.PHONY: setup lint test data train evaluate up down stream-demo report reports-check ci-smoke plots validate-manifests
 setup:
 	bash scripts/setup.sh
 lint:
@@ -14,7 +14,10 @@ lint:
 	$(RUN) ruff format --check .
 test:
 	mkdir -p results
-	$(RUN) pytest --junitxml=results/phase_d_tests.xml
+	$(RUN) pytest --junitxml=results/phase_e_tests.xml
+
+ci-smoke:
+	$(RUN) python -m scripts.ci_smoke
 
 validate-manifests:
 	$(RUN) python -m scripts.validate_manifests
@@ -22,7 +25,6 @@ validate-manifests:
 data:
 	$(RUN) python -m feature_engineering.build_training_data --n-events $(N_EVENTS) --seed $(SEED) --anomaly-prob $(ANOMALY_PROB) --event-rate $(EVENT_RATE)
 
-# Later-phase entry points fail explicitly until implemented/authorized.
 train:
 	$(RUN) python -m training.train_ensemble $(TRAIN_ARGS)
 evaluate:
@@ -35,5 +37,10 @@ stream-demo:
 down:
 	$(RUN) python -m scripts.stop_local_stack
 report:
+	$(RUN) python -m scripts.publication
+reports-check:
+	$(RUN) python -m scripts.publication --check
+# Plot regeneration also needs the ignored raw predictions and local MLflow store.
+plots:
 	$(RUN) python -m training.report
 	@if [ -f results/streaming_metrics.json ]; then $(RUN) python -m streaming_inference.report; fi

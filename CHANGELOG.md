@@ -1,5 +1,22 @@
 # Changelog
 
+## Phase E — 2026-12-07
+
+- Replaced the legacy README with generated saved-evidence headlines, full uncertainty/
+  held-out/leakage/streaming tables, an accurate local-vs-reference Mermaid architecture,
+  reproduction commands, real screenshots, limitations and the requested AI disclosure.
+- Generated three qualified CV bullets and publication source/output hashes; added
+  freshness, smoke/dataset-identity and artifact-free generation safeguards.
+- Added an immutable-action/pinned-tool CI definition with a bounded timeout, lint,
+  small local Spark tests, real tiny offline train/evaluate/artifact smoke and Helm checks.
+  Validated its commands locally; no push or hosted CI execution was performed.
+- Made `make report` work from tracked summaries, retained raw-data chart regeneration
+  as `make plots`, and added `reports-check` and `ci-smoke` entry points.
+- Replaced the aspirational implementation plan with delivered evidence and unproved scope.
+- Checked workflow syntax, rendered Mermaid, links, hashes and prior measurements;
+  kept smoke evidence separate from published findings. No model/threshold retuning,
+  containers, clusters, AWS resources or deployment were introduced in this phase.
+
 ## Phase D — 2026-12-07
 
 - Installed approved checksum-pinned project-local Helm/kubeconform; no system install,

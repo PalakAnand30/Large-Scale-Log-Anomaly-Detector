@@ -1,0 +1,126 @@
+{
+  "generated_at": "2026-12-07T10:48:06.624918+00:00",
+  "scope": "local Phase E checks; no hosted workflow execution, deployment or push",
+  "passed": true,
+  "commands_exercised_locally": [
+    "make setup",
+    "uv pip check",
+    "make lint",
+    "make report",
+    "make reports-check",
+    "make test",
+    "python -m scripts.ci_smoke",
+    "make validate-manifests",
+    "python -m scripts.verify_phase_b",
+    "python -m scripts.verify_phase_c"
+  ],
+  "junit": {
+    "path": "results/phase_e_tests.xml",
+    "sha256": "26fe141e99b5e94d07f0979048f650ebf298c6b983f3c28b150a1d5cfaf95624",
+    "summary": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "50",
+      "time": "24.337",
+      "timestamp": "2026-12-07T10:43:26.413920+00:00",
+      "hostname": "Palaks-MacBook-Air-90.local"
+    }
+  },
+  "ci_smoke": {
+    "path": "results/phase_e_ci_smoke.json",
+    "sha256": "d70d534597331f7cb142e8d9b6484269abf81007b950450095d6bbaccd49ca78",
+    "measured_seconds": 14.349670415977016,
+    "headline": false
+  },
+  "publication": {
+    "provenance_sha256": "867034a8af82298028535a8aab3d098d76f00b5f21d44a44e63750fe1ae395aa",
+    "generated_files_match_saved_evidence": true,
+    "local_document_links_verified": 38
+  },
+  "workflow": {
+    "sha256": "cbeee23c746014b2e6cf275b9fa90bda9e76b9f87b9e7d921829c02a25fd9eb1",
+    "immutable_action_pins_and_read_only_permissions_verified": true,
+    "timeout_minutes": 9,
+    "hosted_run_performed": false,
+    "actionlint_version": "1.7.7",
+    "actionlint_command": ".tools/bin/actionlint -shellcheck= -pyflakes= .github/workflows/ci.yml",
+    "actionlint_exit_code": 0,
+    "actionlint_archive_sha256": "2693315b9093aeacb4ebd91a993fea54fc215057bf0da2659056b4bc033873db",
+    "actionlint_scope": "workflow syntax/actions/contexts; optional external shellcheck and pyflakes disabled"
+  },
+  "mermaid": {
+    "version": "10.9.3",
+    "npm_integrity": "sha512-V80X1isSEvAewIL3xhmz/rVmc27CVljcsbWxkxlWJWY/1kQa4XOABqpDl2qQLGKzpKm6WbTfUEKImBlUfFYArw==",
+    "archive_sha256": "d9458cd3744b9f30ebafd6afb07e075fe1def8a4d1dba486c9a4c518143692b3",
+    "rendered_in_isolated_headless_chrome": true,
+    "diagram_sha256": "61988d365f629a0becad9b410d92c6d2ba8082ec601b52267ad539f92734c92c"
+  },
+  "existing_measurement_files_unchanged": {
+    "results/phase_a_metrics.json": "71142c93b476acd813944da1c35af8c223a2a0286d20c1e96b416d569b63b6dd",
+    "results/offline_metrics.json": "4f7a5d799be59d8e1652b5ca9d06fe152a25e0d76f88a4f06a3d2108f32b857d",
+    "results/streaming_metrics.json": "a791cbb3f87a06e3f606c3fd3aab78d7ef5c980694c9b9c653468f229d2ab668",
+    "results/training_runs.json": "98a5d79009d361dbe74a744e88bbaa7c43fab69e760db13f7a6ff80eaca61b71",
+    "results/serving_manifest.json": "8afda90821603ca4e0e5096530f89ec7abf7104bffa857a44b5dc55350d41e81"
+  },
+  "historical_measurements_reverified": {
+    "b": {
+      "scenarios_verified": 10,
+      "overall_detector_metric_sets_verified_against_sklearn": 88,
+      "per_type_metric_sets_verified_against_sklearn": 240,
+      "prediction_hashes_flags_and_row_identities_verified": true,
+      "chronological_gaps_and_validation_selection_verified": true,
+      "fit_source_and_dependency_lock_hashes_verified": true,
+      "mlflow_metrics_thresholds_artifacts_and_registry_verified": true,
+      "tests": {
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pytest_seconds": 23.006,
+      "dataset_sha256": "ec2d3bfb9f7da7bd35c6c9cafe271c153526e71810aa8b23e4288daed258f1fb"
+    },
+    "c": {
+      "primary_events_verified": 30000,
+      "primary_windows_verified": 315,
+      "seeded_payload_fields_reproduced": true,
+      "kafka_acknowledgement_identities_verified": true,
+      "saved_evidence_file_hashes_verified": 30,
+      "metrics_verified_against_sklearn": true,
+      "latency_quantiles_recomputed_from_broker_timestamps": true,
+      "batch_replay_prediction_equivalence_verified": true,
+      "frozen_model_file_hashes_verified": true,
+      "provenance_hashes_verified": true,
+      "screenshots": {
+        "phase_c_dashboard.png": {
+          "width": 1500,
+          "height": 1100,
+          "sha256": "5d2126d6091354930d328132fe3965f278a8f867bd2cae8978f01de608ac0208"
+        },
+        "phase_c_mlflow.png": {
+          "width": 1500,
+          "height": 1100,
+          "sha256": "527c55519fa11595932c95061151a61584bb1ba11f2eb42cb9ab1325e571789e"
+        }
+      },
+      "tests": {
+        "tests": 34,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pytest_seconds": 21.512
+    }
+  },
+  "manifests_validation_sha256": "96692cec34986f70b9b54acc95ebe5e41a1961cfbb6f64c5e28da6b9829dec4b",
+  "project_containers_running": [],
+  "no_aws_resources_created": true,
+  "source_sha256": {
+    "scripts/publication.py": "c3bd6a119b0aea12079f5d859f1c0f8da8eb8ff43b13091a77de9d7f128feb4b",
+    "scripts/ci_smoke.py": "23e87f11de179c59e6dac9b555a8f5f67e887db98af6075dd1b03ec6dcffedce",
+    "tests/test_publication.py": "351cc761c20a6a2b1f523454deb65e2e1c0c5270ab08726a5042c413263dabc4",
+    "Makefile": "be4964e0e27f0ab80f95c1bff9fcebdc757ccb3acd9b985777821c288eb52822"
+  }
+}
