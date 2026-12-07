@@ -31,16 +31,16 @@ def main():
         "streaming_report.md",
         "serving_manifest.json",
         "docker_environment.json",
-        "phase_c_tests.xml",
-        "phase_c_validation.json",
+        "unit_tests.xml",
+        "streaming_validation.json",
     ):
         path = Path("results") / name
         if path.exists():
-            client.log_artifact(run_id, str(path), "phase_c_report")
+            client.log_artifact(run_id, str(path), "streaming_report")
     for name in ("streaming_latency.png", "streaming_load_lag.png"):
-        client.log_artifact(run_id, "results/charts/" + name, "phase_c_report/charts")
-    for name in ("phase_c_dashboard.png", "phase_c_mlflow.png"):
-        client.log_artifact(run_id, "docs/images/" + name, "phase_c_report/screenshots")
+        client.log_artifact(run_id, "results/charts/" + name, "streaming_report/charts")
+    for name in ("primary_dashboard.png", "primary_mlflow.png"):
+        client.log_artifact(run_id, "docs/images/" + name, "streaming_report/screenshots")
     print("Logged final measured reports/charts/screenshots to the existing local primary run.")
 
 

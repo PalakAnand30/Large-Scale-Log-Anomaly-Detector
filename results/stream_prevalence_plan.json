@@ -1,0 +1,14 @@
+{
+  "target_positive_window_rate": 0.16006006006006007,
+  "target_source": "offline_metrics.json chronological test positives / rows",
+  "chosen_anomaly_probability": 0.00011408346303826989,
+  "expected_full_window_positive_rate": 0.16006006006016982,
+  "rate": 50,
+  "duration": 600,
+  "seed": 2026,
+  "events_per_full_window": 1500,
+  "assumptions": "stationary burst renewal process, uniform 20..60-event bursts, independent uniform service choice; full 30s window",
+  "limits": "finite single-seed capture, normal initial state and partial boundary windows can differ substantially; no outcome-based reselection or extra rerun",
+  "live_runs_authorized": 1,
+  "models_and_thresholds": "frozen original serving bundle; no fitting or tuning"
+}

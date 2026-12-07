@@ -13,7 +13,5 @@
     "skipped": 0
   },
   "pytest_seconds": 23.006,
-  "dataset_sha256": "ec2d3bfb9f7da7bd35c6c9cafe271c153526e71810aa8b23e4288daed258f1fb",
-  "ruff_lint_and_format_output": "bash scripts/local_env.sh ruff check .\nAll checks passed!\nbash scripts/local_env.sh ruff format --check .\n24 files already formatted\n",
-  "split_audit_scenarios": 8
+  "dataset_sha256": "ec2d3bfb9f7da7bd35c6c9cafe271c153526e71810aa8b23e4288daed258f1fb"
 }

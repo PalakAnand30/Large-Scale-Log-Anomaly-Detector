@@ -5,9 +5,11 @@
   "ci_timeout_minutes": 9,
   "dashboard_host_port": 8080,
   "mlflow_host_port": 5050,
+  "license": "Apache-2.0",
   "source_sha256": {
     ".python-version": "db82937e1f1830581a9553c7814f5c5fcacb6dfdef8310b43e9a812c887acaf5",
-    ".github/workflows/ci.yml": "cbeee23c746014b2e6cf275b9fa90bda9e76b9f87b9e7d921829c02a25fd9eb1",
-    "docker/docker-compose.yml": "301ee4d3aa52e9b8fd8786d2be5b215f871c2e047af708dc140390baf6644632"
+    ".github/workflows/ci.yml": "e6b8ccda4ecadee5584ae7d7648dac59066f05048a6530455f895b82a9994f74",
+    "docker/docker-compose.yml": "301ee4d3aa52e9b8fd8786d2be5b215f871c2e047af708dc140390baf6644632",
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
   }
 }

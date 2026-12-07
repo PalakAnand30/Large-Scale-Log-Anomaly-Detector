@@ -1,0 +1,174 @@
+{
+  "historical_revision": "4c16d93c73feb133326dc501fa9c04ab8f2f599a",
+  "note": "Purpose-name migration. Original numerical evidence is retained; historical source/path hashes refer to this immutable git revision. Current reports are regenerated.",
+  "files": [
+    {
+      "old": "docs/PHASE_A.md",
+      "new": "docs/dataset-generation.md",
+      "sha256_before": "f31c5f1f109d9de948e672ff7fd403f78f2f096b1d9de6874dc3647e24bdd433",
+      "sha256_after": "bc8dd528eef8e6d33da5bbc5a060ac9d3ecd66f9681e14f1909f877424c5e12a"
+    },
+    {
+      "old": "docs/PHASE_B.md",
+      "new": "docs/offline-evaluation.md",
+      "sha256_before": "f12ec2badf452487342ad02c9db595e31745693b7a0845247a600b16a124b5fb",
+      "sha256_after": "f640ac6ac07d21e975d8567e88b31feb623692d848abcbd19fae01afacae5c8a"
+    },
+    {
+      "old": "docs/PHASE_C.md",
+      "new": "docs/local-streaming.md",
+      "sha256_before": "9161610fdbe7df7ce1da3fcd5487e5be1895d6568d95f13494bc24c9504f6d9b",
+      "sha256_after": "18add34b1c6c18503f31c0bc4f5890a3cb2724ed31fa5fc09627b6b94e7627af"
+    },
+    {
+      "old": "docs/PHASE_D.md",
+      "new": "docs/manifest-validation.md",
+      "sha256_before": "3fe96fed860508dca7a6fa4204a63942cdd46e31c20f36d7f2d7d34c81250320",
+      "sha256_after": "77acd073d8fc9097e0088f07c6d115ad4d1f6f52fcaa40a3ad203e6c798120d1"
+    },
+    {
+      "old": "docs/PHASE_E.md",
+      "new": "docs/publication-and-ci.md",
+      "sha256_before": "7aefff5a8aba11e00110c615e7cf8709d1fecb72327e152eaf787da04f4e25ba",
+      "sha256_after": "e10dc3fbc09fac4a05465850b7a291bfc7c01cb9530d68a7fc4a1053bf7f85af"
+    },
+    {
+      "old": "scripts/phase_a_report.py",
+      "new": "scripts/dataset_report.py",
+      "sha256_before": "e2e13b9ba8f383c4c64fe17a99fc839544bf361c8bb13006be7080d289a9cf45",
+      "sha256_after": "0287fba76a72465fbff54c195cd09ca66e008e76ff1a29b518906538956d23fb"
+    },
+    {
+      "old": "scripts/audit_phase_b_splits.py",
+      "new": "scripts/audit_temporal_splits.py",
+      "sha256_before": "29799f90e76a60938880fd1c3e01132feea1fccdcd31914f520c5f356b450d64",
+      "sha256_after": "29799f90e76a60938880fd1c3e01132feea1fccdcd31914f520c5f356b450d64"
+    },
+    {
+      "old": "scripts/verify_phase_b.py",
+      "new": "scripts/verify_offline_evaluation.py",
+      "sha256_before": "91e4bc21dcd704598c9110ae79b084d57dade511db4d6a4809444c2853d40eaf",
+      "sha256_after": "5a4d9645101841313001678d377680946ac7d04f6f20f38376f5ca9f4588f43d"
+    },
+    {
+      "old": "scripts/verify_phase_c.py",
+      "new": "scripts/verify_streaming_evidence.py",
+      "sha256_before": "c686fbc5e4625d34ec4926947fbb20266e86f8474cf4be44af9a671c82ed7f7f",
+      "sha256_after": "519eead083f124410d779fe1b0d3a02c2375eb1a713c20d337f5bf26d1f3dcbb"
+    },
+    {
+      "old": "scripts/capture_phase_c.py",
+      "new": "scripts/capture_streaming.py",
+      "sha256_before": "0587092a28dc78a7f047fa31cf38e9e0526efe952891f8abba976ab27729279c",
+      "sha256_after": "ce3ab415f935fdd769d9cec76f7530bd741a7601ae1fb043713252dc7ef26746"
+    },
+    {
+      "old": "scripts/publish_phase_c_evidence.py",
+      "new": "scripts/publish_streaming_evidence.py",
+      "sha256_before": "e7b145814a69a7f4816c0833ed3cc1e4de8bd4e47872cc77012785d320020478",
+      "sha256_after": "757e222e0d8f5c5600e530e70b2289c7ad6e46d75950aac141a2b4cc58800643"
+    },
+    {
+      "old": "tests/test_phase_b.py",
+      "new": "tests/test_offline_evaluation.py",
+      "sha256_before": "0dad4e83b3a89176ea8e86c701b3c9b066dae0a76acc81ac99c643dfa7caa411",
+      "sha256_after": "0dad4e83b3a89176ea8e86c701b3c9b066dae0a76acc81ac99c643dfa7caa411"
+    },
+    {
+      "old": "results/phase_a_metrics.json",
+      "new": "results/dataset_metrics.json",
+      "sha256_before": "71142c93b476acd813944da1c35af8c223a2a0286d20c1e96b416d569b63b6dd",
+      "sha256_after": "71142c93b476acd813944da1c35af8c223a2a0286d20c1e96b416d569b63b6dd"
+    },
+    {
+      "old": "results/phase_a_validation.json",
+      "new": "results/dataset_validation.json",
+      "sha256_before": "38b5069dc1612bf26716830f23e94fca5aff59f289ead632888f92ccd6f2b824",
+      "sha256_after": "1a39c91c960c48c8347be6d8ceca4e4ce9bb09eef6a0c005821505a69e2f6ebf"
+    },
+    {
+      "old": "results/phase_a_tests.xml",
+      "new": "results/dataset_tests.xml",
+      "sha256_before": "caa93ca7fb9b12fd80849b4452776bb990f3bae4e3d32b461fcc729dbc44eac9",
+      "sha256_after": "caa93ca7fb9b12fd80849b4452776bb990f3bae4e3d32b461fcc729dbc44eac9"
+    },
+    {
+      "old": "results/phase_b_environment.lock",
+      "new": "results/offline_environment.lock",
+      "sha256_before": "40dbdab01acd0f36e01918b09a0b12cc823f4404be82c0127e322804f773db57",
+      "sha256_after": "40dbdab01acd0f36e01918b09a0b12cc823f4404be82c0127e322804f773db57"
+    },
+    {
+      "old": "results/phase_b_validation.json",
+      "new": "results/offline_validation.json",
+      "sha256_before": "04a5b3c21ab82385cd07a82c82d96c511391bf3f7029bd400cffe117dd45987e",
+      "sha256_after": "5be86a5911ddc58f58f785da63043532f9f159cc438c01d0d74c5d2c41228243"
+    },
+    {
+      "old": "results/phase_b_tests.xml",
+      "new": "results/offline_tests.xml",
+      "sha256_before": "a092fab39d72173f0fbfa693d8f2538594317ee5176c2d80d2ca412a4e2e872e",
+      "sha256_after": "a092fab39d72173f0fbfa693d8f2538594317ee5176c2d80d2ca412a4e2e872e"
+    },
+    {
+      "old": "results/phase_c_validation.json",
+      "new": "results/streaming_validation.json",
+      "sha256_before": "1e4d793b5a19682cd2d4be005d70c9412070efca8c937e125a0ae17c75b03fff",
+      "sha256_after": "6808847010fbfe5f2ee0fd1e65e622b210076edcaaf8892d0c6c6fd0fb34e4b3"
+    },
+    {
+      "old": "results/phase_c_tests.xml",
+      "new": "results/streaming_tests.xml",
+      "sha256_before": "c343dec9aa207dec00bb5ea061db63640a47e969fe4fc0a5db1baa7af14bcb98",
+      "sha256_after": "c343dec9aa207dec00bb5ea061db63640a47e969fe4fc0a5db1baa7af14bcb98"
+    },
+    {
+      "old": "results/phase_c_shutdown.json",
+      "new": "results/stack_shutdown.json",
+      "sha256_before": "4db9e45b462808b6387be0a5d2e9dbed7b35a75fbf676c5cf53e5bc97e7b3213",
+      "sha256_after": "b283d10dd542aab29491ac024f8d8ea33a5654fbf0e90f3d42ca007b63dd9859"
+    },
+    {
+      "old": "results/phase_d_tests.xml",
+      "new": "results/manifest_tests.xml",
+      "sha256_before": "f792d4889778229fb173bfeeb998ac518dce4396e533efa37753c4523f43ba12",
+      "sha256_after": "f792d4889778229fb173bfeeb998ac518dce4396e533efa37753c4523f43ba12"
+    },
+    {
+      "old": "results/phase_e_ci_smoke.json",
+      "new": "results/ci_smoke.json",
+      "sha256_before": "d70d534597331f7cb142e8d9b6484269abf81007b950450095d6bbaccd49ca78",
+      "sha256_after": "d70d534597331f7cb142e8d9b6484269abf81007b950450095d6bbaccd49ca78"
+    },
+    {
+      "old": "results/phase_e_tests.xml",
+      "new": "results/unit_tests.xml",
+      "sha256_before": "26fe141e99b5e94d07f0979048f650ebf298c6b983f3c28b150a1d5cfaf95624",
+      "sha256_after": "587949680ce72665044a648fa60441f1b45a44c87d1e4118a3f50e165720cb72"
+    },
+    {
+      "old": "results/phase_e_validation.json",
+      "new": "results/publication_validation.json",
+      "sha256_before": "ccc218db207d4c57c89e2bd364ee0d96345ea77721b1c427d5276b85a3d72dbf",
+      "sha256_after": "1b4d8e2b951e50867ee31f541a47079954883f3f9e63e842ff15fe94113626d2"
+    },
+    {
+      "old": "docs/images/phase_c_dashboard.png",
+      "new": "docs/images/earlier_dashboard.png",
+      "sha256_before": "5d2126d6091354930d328132fe3965f278a8f867bd2cae8978f01de608ac0208",
+      "sha256_after": "5d2126d6091354930d328132fe3965f278a8f867bd2cae8978f01de608ac0208"
+    },
+    {
+      "old": "docs/images/phase_c_mlflow.png",
+      "new": "docs/images/earlier_mlflow.png",
+      "sha256_before": "527c55519fa11595932c95061151a61584bb1ba11f2eb42cb9ab1325e571789e",
+      "sha256_after": "527c55519fa11595932c95061151a61584bb1ba11f2eb42cb9ab1325e571789e"
+    },
+    {
+      "old": "LOG_ANOMALY_SPEC.md",
+      "new": "docs/archive/LOG_ANOMALY_SPEC.md",
+      "sha256_before": "261ee5a0b16aafc88cf3be964006d37272306a0a3a485576b497459b7c2ae32e",
+      "sha256_after": "261ee5a0b16aafc88cf3be964006d37272306a0a3a485576b497459b7c2ae32e"
+    }
+  ]
+}

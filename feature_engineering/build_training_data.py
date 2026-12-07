@@ -171,7 +171,7 @@ def build_dataset(
             },
             "evaluation_performed": False,
         }
-        (results_dir / "phase_a_metrics.json").write_text(json.dumps(evidence, indent=2) + "\n")
+        (results_dir / "dataset_metrics.json").write_text(json.dumps(evidence, indent=2) + "\n")
         return manifest
     finally:
         if windowed is not None:

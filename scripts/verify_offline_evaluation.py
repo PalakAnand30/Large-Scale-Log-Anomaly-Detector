@@ -28,7 +28,7 @@ def main():
     assert len(training["scenarios"]) == len(metrics["scenarios"]) == 10
     for source, expected in training["source_sha256"].items():
         assert hashlib.sha256(Path(source).read_bytes()).hexdigest() == expected, source
-    fit_lock = Path("results/phase_b_environment.lock")
+    fit_lock = Path("results/offline_environment.lock")
     if not fit_lock.exists():
         fit_lock = Path("uv.lock")
     assert hashlib.sha256(fit_lock.read_bytes()).hexdigest() == training["dependency_lock_sha256"]
@@ -115,7 +115,7 @@ def main():
     assert selected["registry_prediction_roundtrip_verified"]
     registered = client.get_model_version_by_alias(selected["registry_name"], selected["alias"])
     assert str(registered.version) == selected["registry_version"]
-    suite = ET.parse(root / "phase_b_tests.xml").getroot().find("testsuite")
+    suite = ET.parse(root / "offline_tests.xml").getroot().find("testsuite")
     tests = {key: int(suite.attrib[key]) for key in ("tests", "failures", "errors", "skipped")}
     assert tests["failures"] == tests["errors"] == tests["skipped"] == 0
     output = {
@@ -130,7 +130,7 @@ def main():
         "pytest_seconds": float(suite.attrib["time"]),
         "dataset_sha256": metrics["dataset_sha256"],
     }
-    (root / "phase_b_validation.json").write_text(json.dumps(output, indent=2) + "\n")
+    (root / "offline_validation.json").write_text(json.dumps(output, indent=2) + "\n")
     print(json.dumps(output, indent=2))
 
 

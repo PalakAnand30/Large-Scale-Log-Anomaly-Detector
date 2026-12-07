@@ -2,12 +2,12 @@
 
 > Historical snapshot at the Phase A checkpoint. Phase B has since replaced the
 > legacy training/evaluation path, fixed splitting/metrics/row alignment/artifact
-> registration, and measured offline comparisons. See [the current runbook](PHASE_B.md)
+> registration, and measured offline comparisons. See [the current runbook](offline-evaluation.md)
 > and [saved results](../results/offline_report.md). Phase C has now exercised the
-> local Docker path; see [its runbook](PHASE_C.md) and [measured streaming report](../results/streaming_report.md).
+> local Docker path; see [its runbook](local-streaming.md) and [measured streaming report](../results/streaming_report.md).
 > Cloud/manifests remain unvalidated. Deferred observations below describe the historical snapshot.
 
-Audit date: 2026-12-05. `LOG_ANOMALY_SPEC.md` is the current scope; the original
+Audit date: 2026-12-05. `archive/LOG_ANOMALY_SPEC.md` records the original scope; the original
 implementation plan/runbook describe intentions, not evidence of deployment.
 All work in this phase runs on the local Mac. No AWS commands, remote Kubernetes
 commands, model training, or Docker services were run.
@@ -31,7 +31,7 @@ avoids relying on the working directory being a source subdirectory.
 | `dashboard/app.py` | `bash scripts/local_env.sh python -m dashboard.app`, or its gunicorn container | Import starts a Kafka thread, making isolated imports/test clients connect unexpectedly. Buffer counts repeated updates as separate windows. Promised charts/consumer lag are absent. No browser/health/Kafka integration checked in Phase A. |
 | `scripts/setup.sh` (new) | `make setup` | Frozen `uv.lock`, CPython 3.11.15 and checksum-verified Temurin 17.0.17+10 in `.tools/`; no system install. Supports macOS arm64 and Linux arm64/x64. Needs `uv`, `curl`, `tar`, `shasum`, make and initial Internet access. |
 | `scripts/local_env.sh` (new) | Prefixes all Python/Spark/ruff/pytest commands | Chooses local virtualenv/JDK and explicitly sets driver/executor memory before JVM launch. No services start. |
-| `scripts/phase_a_report.py` (new) | `make report` | Reads saved evidence, checks it matches the manifest, verifies the raw file checksum and prints measured dataset statistics. No classifier scores are inferred. |
+| `scripts/dataset_report.py` (new) | `make report` | Reads saved evidence, checks it matches the manifest, verifies the raw file checksum and prints measured dataset statistics. No classifier scores are inferred. |
 | `tests/conftest.py`, `tests/test_features.py`, `tests/test_generation.py`, `tests/test_environment.py` (new) | `make test` | Local Spark session; hand-built features, label boundaries, real file-stream parity, complete-payload seed/byte reproducibility, fake live/offline parity, input validation, persisted manifest integrity, macOS ignore behavior and MLflow runtime import compatibility. No external services. |
 
 The `Makefile` also exposes `train`, `evaluate`, `up`, `down`, `stream-demo` and

@@ -48,7 +48,7 @@ def tool(name):
     local = ROOT / ".tools/bin" / name
     found = str(local) if local.is_file() else shutil.which(name)
     if not found:
-        raise RuntimeError(f"Missing {name}; ask permission before scripts/setup_manifest_tools.py")
+        raise RuntimeError(f"Missing {name}; run scripts/setup_manifest_tools.py")
     return found
 
 
@@ -241,7 +241,7 @@ def main():
         "KEDA/HPA scaling under load",
         "Kafka delivery, model bootstrap, PVC provisioning, IAM/IRSA, S3 or Postgres",
     ]
-    junit = ROOT / "results/phase_d_tests.xml"
+    junit = ROOT / "results/manifest_tests.xml"
     if junit.exists():
         suite = ET.parse(junit).getroot().find("testsuite")
         report["saved_test_suite"] = {
@@ -261,7 +261,7 @@ def write_report(path):
     """Generate the readable summary exclusively from saved validation evidence."""
     report = json.loads(path.read_text())
     lines = [
-        "# Phase D manifest validation result",
+        "# Manifest validation result",
         "",
         f"Generated from `results/manifests_validation.json` ({report['generated_at']}).",
         "",
@@ -309,7 +309,7 @@ def write_report(path):
     lines.extend(f"- {item}" for item in report["not_exercised"])
     lines += [
         "",
-        "See [Phase D](../docs/PHASE_D.md) and the "
+        "See [manifest validation](../docs/manifest-validation.md) and the "
         "[reference EKS runbook](../docs/EKS_DEPLOYMENT.md) for runtime gaps and reproduction.",
     ]
     (ROOT / "results/manifests_report.md").write_text("\n".join(lines) + "\n")

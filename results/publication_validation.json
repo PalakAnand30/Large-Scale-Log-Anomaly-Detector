@@ -1,0 +1,111 @@
+{
+  "checked_at": "2026-12-07T13:53:07.408326+00:00",
+  "scope": "presentation, purpose-name migration and one lower-probability local primary",
+  "passed": true,
+  "new_live_runs": 1,
+  "new_primary_run_id": "primary-20261207T132940347043Z-s2026",
+  "model_and_threshold_manifest_unchanged": true,
+  "model_files_verified": 110,
+  "settings_held_fixed": [
+    "seed",
+    "rate",
+    "duration",
+    "feature computation",
+    "models",
+    "thresholds",
+    "trigger",
+    "watermark",
+    "container CPU/memory limits"
+  ],
+  "pre_run_plan": "results/stream_prevalence_plan.json",
+  "expected_full_window_positive_rate": 0.16006006006016982,
+  "observed_positive_window_rate": 0.17142857142857143,
+  "earlier_live_summary_preserved_byte_for_byte": true,
+  "offline_metrics_training_and_serving_manifest_unchanged": true,
+  "checks_passed": [
+    "make lint",
+    "make test",
+    "make reports-check",
+    "make validate-manifests",
+    "verify_offline_evaluation",
+    "verify_streaming_evidence",
+    "actionlint",
+    "purpose names and 83 relative links",
+    "README rounding and readable labels",
+    "Apache-2.0 LICENSE",
+    "scoped stack shutdown"
+  ],
+  "tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "53",
+    "time": "22.032",
+    "timestamp": "2026-12-07T13:41:57.067439+00:00",
+    "hostname": "Palaks-MacBook-Air-90.local"
+  },
+  "streaming_evidence_verification": {
+    "primary_events_verified": 30000,
+    "primary_windows_verified": 315,
+    "seeded_payload_fields_reproduced": true,
+    "kafka_acknowledgement_identities_verified": true,
+    "saved_evidence_file_hashes_verified": 35,
+    "metrics_verified_against_sklearn": true,
+    "latency_quantiles_recomputed_from_broker_timestamps": true,
+    "batch_replay_prediction_equivalence_verified": true,
+    "frozen_model_file_hashes_verified": true,
+    "provenance_hashes_verified": true,
+    "screenshots": {
+      "primary_dashboard.png": {
+        "width": 1500,
+        "height": 1100,
+        "sha256": "f0fd443952a1d152bd1b6cefbd6c334728f763c9a01fd1e2e236fbc37f5f2b04"
+      },
+      "primary_mlflow.png": {
+        "width": 1500,
+        "height": 1100,
+        "sha256": "8c8411217f7a374a8ce58645b8578ed4b69828940ad0d4b1f843b97b4ee46ad8"
+      }
+    },
+    "tests": {
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pytest_seconds": 22.032
+  },
+  "last_published_ci": {
+    "id": 47811156343,
+    "head_sha": "4c16d93c73feb133326dc501fa9c04ab8f2f599a",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/PalakAnand30/Large-Scale-Log-Anomaly-Detector/actions/runs/47811156343",
+    "run_started_at": "2026-12-07T11:32:43Z",
+    "updated_at": "2026-12-07T11:34:19Z"
+  },
+  "current_changes_pushed": false,
+  "artifact_path_migration": "results/artifact_renames.json",
+  "historical_revision": "4c16d93c73feb133326dc501fa9c04ab8f2f599a",
+  "shutdown": {
+    "project": "log-anomaly",
+    "running_project_containers": [],
+    "stopped_at_epoch": 1796651534.801013,
+    "persistent_volumes_removed": false,
+    "command_scope": "docker compose project log-anomaly only"
+  },
+  "artifact_sha256": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "README.md": "947f8c5bf31f23bb5428d7564ca07694a5cf05f9f360c1d92bc4e39fc586ae00",
+    "results/cv_bullets.md": "ff2c3404632f6c7f026e88c0a8139550022eb3161bbe1d5096eb3bff13baa654",
+    "results/unit_tests.xml": "587949680ce72665044a648fa60441f1b45a44c87d1e4118a3f50e165720cb72",
+    "results/streaming_metrics.json": "3e6da58c5f508e90ea5539075a5d09616b0de2ccd62066abb24276a031c8f4a1",
+    "results/earlier_streaming_metrics.json": "a791cbb3f87a06e3f606c3fd3aab78d7ef5c980694c9b9c653468f229d2ab668",
+    "results/stream_prevalence_plan.json": "f92a28849ee8126f5640186f406d87a14841ad74c006af7dbd714f2274a05217",
+    "results/publication_provenance.json": "8de4df546026fd19fce5ec171683c9877b760d326cc5304da2b933229f8fd8b3",
+    "docs/images/primary_dashboard.png": "f0fd443952a1d152bd1b6cefbd6c334728f763c9a01fd1e2e236fbc37f5f2b04",
+    "docs/images/primary_mlflow.png": "8c8411217f7a374a8ce58645b8578ed4b69828940ad0d4b1f843b97b4ee46ad8",
+    "results/streaming_report.md": "2fa6d1460f4585710a634d55f3e5b99624d00d4efe0432cadb955289b82baa4f"
+  }
+}

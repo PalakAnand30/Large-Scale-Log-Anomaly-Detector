@@ -1,8 +1,8 @@
-# Phase B: reproduce the offline evaluation
+# Offline evaluation
 
 > Phase B fit evidence is preserved. Phase C now exercises local streaming; see
-> [the current streaming runbook](PHASE_C.md). The historical fit dependency lock is
-> `results/phase_b_environment.lock`; Phase C adds a serving-backend compatibility pin
+> [the current streaming runbook](local-streaming.md). The historical fit dependency lock is
+> `results/offline_environment.lock`; Phase C adds a serving-backend compatibility pin
 > without retraining or changing any frozen model/threshold.
 
 This phase uses local Spark MLlib, scikit-learn, and a local MLflow file store.
@@ -155,18 +155,18 @@ high headline F1. Results here do not establish online throughput or production 
 | `training/report.py` / `make report` | Regenerate measured tables and PNG charts. |
 | `training/data.py`, `splits.py` | Verify dataset, attach evaluation-only type/burst metadata and construct/exclude temporal cohorts. |
 | `training/baselines.py`, `metrics.py`, `ensemble.py` | Baseline fitting/scoring, uncertainty calculations and actual Spark voting artifact. |
-| `scripts/verify_phase_b.py` | Independently compare every saved point metric with scikit-learn; verify prediction hashes/flags, source/lock hashes, validation selection and MLflow artifacts/metrics/registry. |
-| `scripts/audit_phase_b_splits.py` | Reconstruct chronological cohorts from the verified dataset; match saved bounds/counts and exact validation/test keys, and check held-out types are absent from train/validation. Does not refit or repeat randomSplit. |
-| `tests/test_phase_b.py` | Interval-overlap failures, type exclusion, threshold policy, anomaly-class F1, tied-score weighted AUC, whole-block dependence, causal history, detection delay and actual model-artifact round trip. |
+| `scripts/verify_offline_evaluation.py` | Independently compare every saved point metric with scikit-learn; verify prediction hashes/flags, source/lock hashes, validation selection and MLflow artifacts/metrics/registry. |
+| `scripts/audit_temporal_splits.py` | Reconstruct chronological cohorts from the verified dataset; match saved bounds/counts and exact validation/test keys, and check held-out types are absent from train/validation. Does not refit or repeat randomSplit. |
+| `tests/test_offline_evaluation.py` | Interval-overlap failures, type exclusion, threshold policy, anomaly-class F1, tied-score weighted AUC, whole-block dependence, causal history, detection delay and actual model-artifact round trip. |
 
 After completing train/evaluate/test, run the additional evidence checks:
 
 ```bash
-bash scripts/local_env.sh python -m scripts.verify_phase_b
-bash scripts/local_env.sh python -m scripts.audit_phase_b_splits
+bash scripts/local_env.sh python -m scripts.verify_offline_evaluation
+bash scripts/local_env.sh python -m scripts.audit_temporal_splits
 ```
 
-They write `results/phase_b_validation.json` and `results/split_audit.json`.
+They write `results/offline_validation.json` and `results/split_audit.json`.
 The split audit labels its training cohorts as deterministic reconstructions, not
 saved original training rows; fit code, source/dataset hashes, bounds/counts and
 exact persisted validation/test identities are all checked. Run `--resume` only

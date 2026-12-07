@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def main():
-    evidence = json.loads(Path("results/phase_a_metrics.json").read_text())
+    evidence = json.loads(Path("results/dataset_metrics.json").read_text())
     manifest = json.loads(Path("data/manifest.json").read_text())
     if evidence["dataset"] != manifest:
         raise SystemExit("Manifest and saved evidence disagree; rerun make data")

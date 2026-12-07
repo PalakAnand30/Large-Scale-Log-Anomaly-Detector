@@ -18,6 +18,7 @@ def evidence_checkout(tmp_path):
         "docs/README.template.md",
         "scripts/publication.py",
         ".python-version",
+        "LICENSE",
         ".github/workflows/ci.yml",
         "docker/docker-compose.yml",
     )
@@ -41,14 +42,14 @@ def test_saved_metric_change_reaches_readme_and_cv_without_raw_artifacts(evidenc
 
     # A counterfactual fixture, never written into the real publication evidence.
     def change(value):
-        value["scenarios"]["chronological_any"]["models"]["ensemble"]["test"]["point"]["f1"] = (
-            0.123456
-        )
+        value["scenarios"]["chronological_any"]["models"]["random_forest"]["test"]["point"][
+            "f1"
+        ] = 0.123456
 
     change_json(evidence_checkout, "results/offline_metrics.json", change)
     after = render(evidence_checkout)
-    assert "ensemble F1 **0.123456**" in after["README.md"]
-    assert "ensemble F1 0.123456" in after["results/cv_bullets.md"]
+    assert "**0.123**" in after["README.md"]
+    assert "Random Forest achieved F1 0.123" in after["results/cv_bullets.md"]
     assert (
         before["results/publication_provenance.json"]
         != after["results/publication_provenance.json"]

@@ -1,17 +1,17 @@
 # Implementation record and remaining work
 
-This document replaces the original aspirational phase plan. The governing workflow is
-[LOG_ANOMALY_SPEC.md](../LOG_ANOMALY_SPEC.md); actual evidence is linked below. There is
+This document replaces the original aspirational phase plan. The original build specification is
+[archived](archive/LOG_ANOMALY_SPEC.md); current runbooks and evidence are linked below. There is
 no precision target presented as an achieved result, no production alias, and no cloud
 or autoscaling outcome implied by a manifest.
 
 | Phase | Delivered | Evidence |
 |---|---|---|
-| A | Seeded synthetic events, shared features, explicit labels, pinned environment, local Spark tests | [Dataset evidence](../results/phase_a_metrics.json), [runbook](PHASE_A.md) |
-| B | Purged chronological splits, validation tuning, static/rolling/unsupervised baselines, native Spark models and actual soft voting, type holdouts, block bootstrap, legacy split diagnostic | [Offline metrics](../results/offline_metrics.json), [report](../results/offline_report.md), [runbook](PHASE_B.md) |
-| C | Bounded arm64 local Docker Kafka/MLflow/Spark/Flask stack, frozen model import, acknowledged input, independent truth, broker latency, exact-input replay, short load stages and screenshots | [Streaming metrics](../results/streaming_metrics.json), [report](../results/streaming_report.md), [runbook](PHASE_C.md) |
-| D | Helm lint/rendering, strict offline built-in/custom schemas and selected cross-resource checks; no deployment | [Manifest evidence](../results/manifests_validation.json), [report](../results/manifests_report.md), [runbook](PHASE_D.md) |
-| E | Generated README/CV with source hashes, CI definition and isolated tiny offline smoke, updated implementation record | [Publication provenance](../results/publication_provenance.json), [workflow](../.github/workflows/ci.yml), [runbook](PHASE_E.md) |
+| A | Seeded synthetic events, shared features, explicit labels, pinned environment, local Spark tests | [Dataset evidence](../results/dataset_metrics.json), [runbook](dataset-generation.md) |
+| B | Purged chronological splits, validation tuning, static/rolling/unsupervised baselines, native Spark models and actual soft voting, type holdouts, block bootstrap, legacy split diagnostic | [Offline metrics](../results/offline_metrics.json), [report](../results/offline_report.md), [runbook](offline-evaluation.md) |
+| C | Bounded arm64 local Docker Kafka/MLflow/Spark/Flask stack, frozen model import, acknowledged input, independent truth, broker latency, exact-input replay, short load stages and screenshots | [Streaming metrics](../results/streaming_metrics.json), [report](../results/streaming_report.md), [runbook](local-streaming.md) |
+| D | Helm lint/rendering, strict offline built-in/custom schemas and selected cross-resource checks; no deployment | [Manifest evidence](../results/manifests_validation.json), [report](../results/manifests_report.md), [runbook](manifest-validation.md) |
+| E | Generated README/CV with source hashes, CI definition and isolated tiny offline smoke, updated implementation record | [Publication provenance](../results/publication_provenance.json), [workflow](../.github/workflows/ci.yml), [runbook](publication-and-ci.md) |
 
 ## Evaluation and serving decisions
 
@@ -40,7 +40,7 @@ Spark executors, and dynamic allocation is not enabled in the Spark chart.
 - Exactly-once delivery, durable dashboard state, fault recovery, production security or availability.
 - Long-duration capacity beyond the saved laptop stages or a hardware maximum independent of admission limits.
 - Cluster-ready Spark execution, model/bootstrap/checkpoint volumes, image publishing, Kafka delivery behavior of the reference lag tier, storage/controller integration, IAM/IRSA, Postgres/S3 and actual autoscaling.
-- Hosted GitHub Actions execution: the workflow is defined and checked locally; no push or remote run is authorized by completing this phase.
+- CI runs on every push and pull request. The recorded published commit passed its hosted checks; local unpushed changes are checked separately.
 
 EKS/KEDA remain **manifests and a deployment runbook for EKS, validated locally; not
 deployed to AWS**. The [reference checklist](EKS_DEPLOYMENT.md) lists deployment gaps.

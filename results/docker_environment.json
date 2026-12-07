@@ -10,10 +10,19 @@
   },
   "containers": [
     {
-      "name": "/log-anomaly-runner-run-2f023b1e2167",
+      "name": "/log-anomaly-runner-run-4122f930b47f",
       "image": "log-anomaly-runtime:phase-c",
-      "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+      "image_id": "sha256:bbefce361a5ad96c93bd6a6dfc4b9eb18908fd9e3acf86e8cd9a9ed7011755d3",
       "memory_limit_bytes": 1610612736,
+      "cpu_limit_nanocpus": 2000000000,
+      "oom_killed": false,
+      "status": "running"
+    },
+    {
+      "name": "/log-anomaly-spark-streaming-infer-1",
+      "image": "log-anomaly-runtime:phase-c",
+      "image_id": "sha256:bbefce361a5ad96c93bd6a6dfc4b9eb18908fd9e3acf86e8cd9a9ed7011755d3",
+      "memory_limit_bytes": 2147483648,
       "cpu_limit_nanocpus": 2000000000,
       "oom_killed": false,
       "status": "running"
@@ -21,25 +30,16 @@
     {
       "name": "/log-anomaly-dashboard-1",
       "image": "log-anomaly-runtime:phase-c",
-      "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+      "image_id": "sha256:bbefce361a5ad96c93bd6a6dfc4b9eb18908fd9e3acf86e8cd9a9ed7011755d3",
       "memory_limit_bytes": 268435456,
       "cpu_limit_nanocpus": 500000000,
       "oom_killed": false,
       "status": "running"
     },
     {
-      "name": "/log-anomaly-spark-streaming-infer-1",
-      "image": "log-anomaly-runtime:phase-c",
-      "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
-      "memory_limit_bytes": 2147483648,
-      "cpu_limit_nanocpus": 2000000000,
-      "oom_killed": false,
-      "status": "running"
-    },
-    {
       "name": "/log-anomaly-bootstrap-1",
       "image": "log-anomaly-runtime:phase-c",
-      "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+      "image_id": "sha256:bbefce361a5ad96c93bd6a6dfc4b9eb18908fd9e3acf86e8cd9a9ed7011755d3",
       "memory_limit_bytes": 536870912,
       "cpu_limit_nanocpus": 1000000000,
       "oom_killed": false,
@@ -48,7 +48,7 @@
     {
       "name": "/log-anomaly-mlflow-1",
       "image": "log-anomaly-runtime:phase-c",
-      "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+      "image_id": "sha256:bbefce361a5ad96c93bd6a6dfc4b9eb18908fd9e3acf86e8cd9a9ed7011755d3",
       "memory_limit_bytes": 805306368,
       "cpu_limit_nanocpus": 1000000000,
       "oom_killed": false,
@@ -66,63 +66,171 @@
   ],
   "images": [
     {
-      "id": "sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34",
-      "tags": [
-        "apache/kafka@sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34"
-      ],
-      "digests": [
-        "apache/kafka@sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34"
-      ],
-      "architecture": "arm64",
-      "os": "linux"
+      "name": "apache/kafka:3.7.2@sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34",
+      "inspect": {
+        "Id": "sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34",
+        "RepoTags": [
+          "apache/kafka@sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34"
+        ],
+        "RepoDigests": [
+          "apache/kafka@sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2024-12-04T19:57:44.17820589Z",
+        "Config": {
+          "User": "appuser",
+          "ExposedPorts": {
+            "9092/tcp": {}
+          },
+          "Env": [
+            "PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "JAVA_HOME=/opt/java/openjdk",
+            "LANG=en_US.UTF-8",
+            "LANGUAGE=en_US:en",
+            "LC_ALL=en_US.UTF-8",
+            "JAVA_VERSION=jdk-21.0.5+11"
+          ],
+          "Entrypoint": [
+            "/__cacert_entrypoint.sh"
+          ],
+          "Cmd": [
+            "/etc/kafka/docker/run"
+          ],
+          "Volumes": {
+            "/etc/kafka/secrets": {},
+            "/mnt/shared/config": {},
+            "/var/lib/kafka/data": {}
+          },
+          "WorkingDir": "/",
+          "Labels": {
+            "maintainer": "Apache Kafka",
+            "org.label-schema.build-date": "2024-12-04",
+            "org.label-schema.description": "Apache Kafka",
+            "org.label-schema.name": "kafka",
+            "org.label-schema.vcs-url": "https://github.com/apache/kafka"
+          },
+          "ArgsEscaped": true
+        },
+        "Architecture": "arm64",
+        "Os": "linux",
+        "Size": 631330417,
+        "RootFS": {
+          "Type": "layers",
+          "Layers": [
+            "sha256:651d9022c23486dfbd396c13db293af6845731cbd098a5f5606db4bc9f5573e8",
+            "sha256:42af56dfc1d21955ac22fde56225182c70a081d03081e18dd084d748daaf6efd",
+            "sha256:a8fe1f3ccbddf2548b3e006f1ede67d7e86a3b59aae8155b49681beb9e9b6736",
+            "sha256:ef4b55438fd518b7ef0f3fb52c6bc6468a3942fbcd7cfecdb8c0f8553e8d866c",
+            "sha256:91f01850605b19c9f8e4aba9c62bae0ecce5d21fcd41162a62c7ef55c06363d5",
+            "sha256:4c5cedf969e4f91ccc5ebdd5fe99e7077910a36ba43a566506ae25493aca9021",
+            "sha256:df69d7acda0c0e955734e05a906586b8cd45a61fd7cf4c40b1cce3a9cb6a5dc4",
+            "sha256:8465809e8adddf567da1b8740949d94c1d50b352db5fd55c5c481eb2920bc412",
+            "sha256:01b33a39fad747d9f372af3ca827b2dc68e89ecc3a4c1ebb7ab9c5541490f79f",
+            "sha256:879c392dffe462c02ada76d74907c734089758400ae6ec78b61f896869d50431"
+          ]
+        },
+        "Metadata": {
+          "LastTagTime": "2026-12-05T23:34:50.899904635Z"
+        },
+        "Descriptor": {
+          "mediaType": "application/vnd.oci.image.index.v1+json",
+          "digest": "sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34",
+          "size": 1609
+        },
+        "Identity": {
+          "Pull": [
+            {
+              "Repository": "docker.io/apache/kafka"
+            }
+          ]
+        }
+      }
     },
     {
-      "id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
-      "tags": [
-        "log-anomaly-runtime:phase-c"
-      ],
-      "digests": [
-        "log-anomaly-runtime@sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6"
-      ],
-      "architecture": "arm64",
-      "os": "linux"
-    }
-  ],
-  "post_run_states": [
-    {
-      "name": "/log-anomaly-dashboard-1",
-      "status": "running",
-      "oom_killed": false,
-      "restart_count": 0,
-      "health": "healthy"
-    },
-    {
-      "name": "/log-anomaly-spark-streaming-infer-1",
-      "status": "running",
-      "oom_killed": false,
-      "restart_count": 0,
-      "health": "healthy"
-    },
-    {
-      "name": "/log-anomaly-bootstrap-1",
-      "status": "exited",
-      "oom_killed": false,
-      "restart_count": 0,
-      "health": null
-    },
-    {
-      "name": "/log-anomaly-mlflow-1",
-      "status": "running",
-      "oom_killed": false,
-      "restart_count": 0,
-      "health": "healthy"
-    },
-    {
-      "name": "/log-anomaly-kafka-1",
-      "status": "running",
-      "oom_killed": false,
-      "restart_count": 0,
-      "health": "healthy"
+      "name": "log-anomaly-runtime:phase-c",
+      "inspect": {
+        "Id": "sha256:bbefce361a5ad96c93bd6a6dfc4b9eb18908fd9e3acf86e8cd9a9ed7011755d3",
+        "RepoTags": [
+          "log-anomaly-runtime:phase-c"
+        ],
+        "RepoDigests": [
+          "log-anomaly-runtime@sha256:bbefce361a5ad96c93bd6a6dfc4b9eb18908fd9e3acf86e8cd9a9ed7011755d3"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-07T13:28:48.669265917Z",
+        "Config": {
+          "Env": [
+            "PATH=/opt/java/openjdk/bin:/usr/local/lib/python3.11/site-packages/pyspark/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "LANG=C.UTF-8",
+            "GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D",
+            "PYTHON_VERSION=3.11.15",
+            "PYTHON_SHA256=272179ddd9a2e41a0fc8e42e33dfbdca0b3711aa5abf372d3f2d51543d09b625",
+            "JAVA_HOME=/opt/java/openjdk",
+            "SPARK_HOME=/usr/local/lib/python3.11/site-packages/pyspark",
+            "PYTHONPATH=/app",
+            "PYTHONUNBUFFERED=1",
+            "PYTHONDONTWRITEBYTECODE=1",
+            "OPENBLAS_NUM_THREADS=2",
+            "OMP_NUM_THREADS=2",
+            "MKL_NUM_THREADS=2",
+            "MPLCONFIGDIR=/tmp/matplotlib",
+            "SPARK_LOCAL_IP=127.0.0.1",
+            "PYSPARK_PYTHON=/usr/local/bin/python",
+            "PYSPARK_DRIVER_PYTHON=/usr/local/bin/python"
+          ],
+          "Cmd": [
+            "python",
+            "-m",
+            "streaming_inference.streaming_pipeline_infer"
+          ],
+          "WorkingDir": "/app",
+          "Labels": {
+            "com.docker.compose.project": "log-anomaly",
+            "com.docker.compose.service": "bootstrap",
+            "com.docker.compose.version": "5.6.0"
+          },
+          "ArgsEscaped": true
+        },
+        "Architecture": "arm64",
+        "Os": "linux",
+        "Size": 2162092060,
+        "RootFS": {
+          "Type": "layers",
+          "Layers": [
+            "sha256:709e0d49f62206f760d5392af4f1dab26c0017f4242f3975ffe0b2ce705f42e6",
+            "sha256:1e199a578ab2851f23a82b524b67cbffd0fce95e74db018e789fd5feafe1e308",
+            "sha256:53dd4f23a35fc751fa65d55ba98259f52982eccaed4a46ff75b0a9456d7cb08d",
+            "sha256:b7a71251b1d1cf9fda77c2f130985b743e8412028649d564fa74b399f1c11453",
+            "sha256:fed4bab01360c5d64b72e48170c4c00b7f14d9c1a46697adfa8a649fcd24c128",
+            "sha256:0d307d48f22295011603a4d2e37f6acb89d60c1bf5fade99fc3f0fba166412d3",
+            "sha256:2745755bc74959d2bd569ab7325a906b46a51823dd5c4cc9b9d48538c756e691",
+            "sha256:dfe4c4a36f97874fed30278f46a145315af11ff9a1d1e8170fd41a45db3db9e0",
+            "sha256:c7b31092ce4880bef785aac000a3fcdb743a5e9314f3a83f741bb636a85e2e02",
+            "sha256:ef8fb8caece30600fff4440c8c16213cb82af7db2d32a0b4468c966b9bcdad0e",
+            "sha256:66faf25fa996ed07b868006a6c140996f27fa024835f0aef2cef448a9ca3afff",
+            "sha256:1a3b2df2b004f2b562c49e24de00c3d54e552db663ba319b2cbd66c04af9d068",
+            "sha256:e8915796c8897a5df82e243812d9584bdcb40b8308a2d680b0f905ec7fd180eb",
+            "sha256:2d58fe4e1f6aae87645f791065e726c16fc301c530055bfdec9a3513b1ed56ac",
+            "sha256:851876232fbf21759f27c26d38bb42bebd9fc97d869c2d8d0b5f09636c36ca14"
+          ]
+        },
+        "Metadata": {
+          "LastTagTime": "2026-12-07T13:28:48.797125543Z"
+        },
+        "Descriptor": {
+          "mediaType": "application/vnd.oci.image.index.v1+json",
+          "digest": "sha256:bbefce361a5ad96c93bd6a6dfc4b9eb18908fd9e3acf86e8cd9a9ed7011755d3",
+          "size": 856
+        },
+        "Identity": {
+          "Build": [
+            {
+              "Ref": "fdavzlvn4djj0wgalvmmjriy3",
+              "CreatedAt": "2026-12-07T13:28:48.831465918Z"
+            }
+          ]
+        }
+      }
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "project": "log-anomaly",
   "running_project_containers": [],
-  "stopped_at_epoch": 1796516234.252092,
+  "stopped_at_epoch": 1796651534.801013,
   "persistent_volumes_removed": false,
   "command_scope": "docker compose project log-anomaly only"
 }

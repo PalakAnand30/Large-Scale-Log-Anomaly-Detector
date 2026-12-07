@@ -1,6 +1,6 @@
 """Explicit opt-in project-local installer. Never called by make setup/validation.
 
-Obtain the user's permission before running this script (spec Phase D.2).
+Run explicitly to install validators into the ignored project-local tool directory.
 Downloads only pinned Helm/kubeconform archives and extracts the named executable.
 """
 

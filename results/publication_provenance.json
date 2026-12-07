@@ -1,25 +1,29 @@
 {
   "inputs": {
-    "results/phase_a_metrics.json": "71142c93b476acd813944da1c35af8c223a2a0286d20c1e96b416d569b63b6dd",
+    "results/dataset_metrics.json": "71142c93b476acd813944da1c35af8c223a2a0286d20c1e96b416d569b63b6dd",
     "results/offline_metrics.json": "4f7a5d799be59d8e1652b5ca9d06fe152a25e0d76f88a4f06a3d2108f32b857d",
-    "results/streaming_metrics.json": "a791cbb3f87a06e3f606c3fd3aab78d7ef5c980694c9b9c653468f229d2ab668",
-    "results/manifests_validation.json": "96692cec34986f70b9b54acc95ebe5e41a1961cfbb6f64c5e28da6b9829dec4b",
-    "results/publication_config.json": "d949d46b583d8d6682312ae4d6ae7cfcb86274d4de85f62d17c75edfb3bca4ee",
+    "results/streaming_metrics.json": "3e6da58c5f508e90ea5539075a5d09616b0de2ccd62066abb24276a031c8f4a1",
+    "results/manifests_validation.json": "7ffa1a445135dfea89e117a025884fe0549a513c8461f3d223e0426acd5e29df",
+    "results/publication_config.json": "b368d114a47e3b2621ba3e34953803177db21252f8cd2dd664873f2a2ae8ca9c",
+    "results/earlier_streaming_metrics.json": "a791cbb3f87a06e3f606c3fd3aab78d7ef5c980694c9b9c653468f229d2ab668",
+    "results/stream_prevalence_plan.json": "f92a28849ee8126f5640186f406d87a14841ad74c006af7dbd714f2274a05217",
     "results/training_runs.json": "98a5d79009d361dbe74a744e88bbaa7c43fab69e760db13f7a6ff80eaca61b71",
-    "docs/README.template.md": "e1113f4e5d049d44ae372a2849b2323f2d812bcdb1f66827585395764b60075d"
+    "docs/README.template.md": "ff88add6844f4ccdc19a9f2f254ed447f14341079bcc09a62cfb427bd11b35d1"
   },
   "sections": {
     "headline/offline/held-out/labels/leakage/delays": "results/offline_metrics.json#/scenarios and /selection, /bootstrap, /leakage_comparison",
-    "dataset/window/feature/label settings": "results/phase_a_metrics.json#/dataset",
+    "dataset/window/feature/label settings": "results/dataset_metrics.json#/dataset",
     "streaming/latency/replay/load/resources": "results/streaming_metrics.json#/primary, /load_tests, /sampled_resources, /docker_environment",
+    "earlier live comparison": "results/earlier_streaming_metrics.json#/primary, /always_positive_reference",
+    "pre-run expected prevalence and chosen probability": "results/stream_prevalence_plan.json",
     "manifest counts": "results/manifests_validation.json#/profiles, /total_validated_documents",
     "Spark/diagnostic threshold": "results/training_runs.json#/spark_config, /scenarios/leakage_random_80/models/ensemble/threshold",
     "technical reproduction settings": "results/publication_config.json (configuration, not measurements)"
   },
-  "generator_sha256": "c3bd6a119b0aea12079f5d859f1c0f8da8eb8ff43b13091a77de9d7f128feb4b",
+  "generator_sha256": "15cf1842eb523b3806bb8dbf12b70e77b9ae8712ead6034613fb28db7fa5d80a",
   "outputs": {
-    "README.md": "7d477f43c6b2a4be3db1165773b5d55a7d72d0f3eca779909f9047bb755ef4ab",
-    "results/cv_bullets.md": "d041bc4a20265d81d1840e2546e39c9e1d707b3f17e39ec4cdaa8579030d38a8"
+    "README.md": "947f8c5bf31f23bb5428d7564ca07694a5cf05f9f360c1d92bc4e39fc586ae00",
+    "results/cv_bullets.md": "ff2c3404632f6c7f026e88c0a8139550022eb3161bbe1d5096eb3bff13baa654"
   },
   "smoke_results_used_for_headlines": false
 }

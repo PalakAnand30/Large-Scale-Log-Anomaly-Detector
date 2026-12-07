@@ -1,0 +1,1831 @@
+{
+  "schema_version": 1,
+  "always_positive_reference": {
+    "precision": 0.9015873015873016,
+    "recall": 1.0,
+    "f1": 0.9482470784641068,
+    "pr_auc": 0.9015873015873016,
+    "roc_auc": 0.5,
+    "true_positives": 284,
+    "false_positives": 31,
+    "false_negatives": 0,
+    "true_negatives": 0,
+    "rows": 315,
+    "positives": 284
+  },
+  "primary": {
+    "expected_windows": 315,
+    "received_unique_windows": 315,
+    "missing_windows": 0,
+    "ground_truth_window_mismatches": 0,
+    "detectors": {
+      "random_forest": {
+        "window_metrics_observed_only": {
+          "precision": 1.0,
+          "recall": 0.6619718309859155,
+          "f1": 0.7966101694915254,
+          "pr_auc": 0.9965611530796931,
+          "roc_auc": 0.9805770104497956,
+          "true_positives": 188,
+          "false_positives": 0,
+          "false_negatives": 96,
+          "true_negatives": 31,
+          "rows": 315,
+          "positives": 284
+        },
+        "eligible_bursts": 49,
+        "detected_bursts": 45,
+        "missed_bursts": 4,
+        "median_time_to_detect_seconds_detected_only": 25.49644422531128,
+        "p95_time_to_detect_seconds_detected_only": 34.15423417091369
+      },
+      "ensemble": {
+        "window_metrics_observed_only": {
+          "precision": 1.0,
+          "recall": 0.6619718309859155,
+          "f1": 0.7966101694915254,
+          "pr_auc": 0.998808080053732,
+          "roc_auc": 0.9886415265788278,
+          "true_positives": 188,
+          "false_positives": 0,
+          "false_negatives": 96,
+          "true_negatives": 31,
+          "rows": 315,
+          "positives": 284
+        },
+        "eligible_bursts": 49,
+        "detected_bursts": 45,
+        "missed_bursts": 4,
+        "median_time_to_detect_seconds_detected_only": 25.49644422531128,
+        "p95_time_to_detect_seconds_detected_only": 34.15423417091369
+      },
+      "isolation_forest": {
+        "window_metrics_observed_only": {
+          "precision": 0.9177631578947368,
+          "recall": 0.9823943661971831,
+          "f1": 0.9489795918367347,
+          "pr_auc": 0.9963250507303949,
+          "roc_auc": 0.9649023171285779,
+          "true_positives": 279,
+          "false_positives": 25,
+          "false_negatives": 5,
+          "true_negatives": 6,
+          "rows": 315,
+          "positives": 284
+        },
+        "eligible_bursts": 49,
+        "detected_bursts": 49,
+        "missed_bursts": 0,
+        "median_time_to_detect_seconds_detected_only": 24.73205590248108,
+        "p95_time_to_detect_seconds_detected_only": 30.057682371139524
+      },
+      "rule_or": {
+        "window_metrics_observed_only": {
+          "precision": 1.0,
+          "recall": 0.647887323943662,
+          "f1": 0.7863247863247863,
+          "pr_auc": 0.9653476414039794,
+          "roc_auc": 0.823943661971831,
+          "true_positives": 184,
+          "false_positives": 0,
+          "false_negatives": 100,
+          "true_negatives": 31,
+          "rows": 315,
+          "positives": 284
+        },
+        "eligible_bursts": 49,
+        "detected_bursts": 45,
+        "missed_bursts": 4,
+        "median_time_to_detect_seconds_detected_only": 25.49644422531128,
+        "p95_time_to_detect_seconds_detected_only": 34.15423417091369
+      }
+    },
+    "event_to_first_final_result_latency": {
+      "definition": "event timestamp to broker LogAppendTime of earliest finalized containing service/window",
+      "events_with_result": 30000,
+      "events_without_result": 0,
+      "p50_seconds": 25.627277970314026,
+      "p95_seconds": 30.13077471256256
+    },
+    "manifest": {
+      "run_id": "primary-20261205T234542756226Z-s2026",
+      "mode": "primary",
+      "seed": 2026,
+      "target_events_per_second": 50,
+      "duration_seconds": 600,
+      "expected_events": 30000,
+      "anomaly_probability_per_normal_state_event": 0.002,
+      "burst_duration_events_inclusive": [
+        20,
+        60
+      ],
+      "event_clock": "actual UTC immediately before send, shared Docker VM clock",
+      "start_epoch": 1796514343.0792007,
+      "trigger_seconds": 10,
+      "watermark_seconds": 5,
+      "max_offsets_per_trigger": 20000
+    },
+    "input_events": 30000,
+    "kafka_acknowledged_events": 30000,
+    "observed_production_seconds": 600.0002484321594,
+    "achieved_offered_events_per_second": 49.99997929732862,
+    "completion_seconds_including_drain": 648.7480936050415,
+    "duplicate_result_messages": 0,
+    "observed_anomaly_event_counts": {
+      "normal": 28026,
+      "rare_template_burst": 873,
+      "error_spike": 648,
+      "latency_spike": 453
+    },
+    "positive_window_rate": 0.9015873015873016,
+    "lag": {
+      "stable": true,
+      "criterion": "achieved offered rate >=95% of target and lag minimum-envelope growth <=5% of target",
+      "warmup_seconds_excluded": 30,
+      "steady_samples": 285,
+      "raw_lag_slope_events_per_second": -0.15640597124830702,
+      "lag_minimum_envelope_slope_events_per_second": -0.16074669432201166,
+      "lag_minimum_by_trigger_bucket": {
+        "3": 161,
+        "4": 163,
+        "5": 164,
+        "6": 164,
+        "7": 164,
+        "8": 166,
+        "9": 166,
+        "10": 167,
+        "11": 167,
+        "12": 169,
+        "13": 170,
+        "14": 171,
+        "15": 171,
+        "16": 172,
+        "17": 172,
+        "18": 175,
+        "19": 176,
+        "20": 176,
+        "21": 177,
+        "22": 177,
+        "23": 179,
+        "24": 180,
+        "25": 81,
+        "26": 83,
+        "27": 84,
+        "28": 84,
+        "29": 86,
+        "30": 86,
+        "31": 86,
+        "32": 88,
+        "33": 89,
+        "34": 89,
+        "35": 91,
+        "36": 92,
+        "37": 92,
+        "38": 93,
+        "39": 93,
+        "40": 94,
+        "41": 96,
+        "42": 96,
+        "43": 97,
+        "44": 98,
+        "45": 100,
+        "46": 100,
+        "47": 102,
+        "48": 101,
+        "49": 103,
+        "50": 102,
+        "51": 104,
+        "52": 104,
+        "53": 106,
+        "54": 106,
+        "55": 107,
+        "56": 107,
+        "57": 108,
+        "58": 109,
+        "59": 110
+      },
+      "maximum_lag_events": 581,
+      "p95_lag_events": 567.6,
+      "steady_input_processing_events_per_second": 50.00907232251182
+    },
+    "input_events_confirmed_consumed_by_source_offsets": 30000,
+    "delivery_and_window_integrity_passed": true,
+    "batch_replay": {
+      "batch_windows": 315,
+      "missing_online_windows": 0,
+      "extra_online_windows": 0,
+      "maximum_absolute_feature_differences": {
+        "request_count": 0,
+        "error_rate": 0.0,
+        "avg_latency_ms": 0.0,
+        "p95_latency_ms": 0,
+        "distinct_template_count": 0,
+        "rare_template_count": 0,
+        "rare_template_rate": 0.0
+      },
+      "maximum_absolute_score_differences": {
+        "random_forest": 0.0,
+        "ensemble": 0.0,
+        "isolation_forest": 0.0,
+        "rule_or": 0.0
+      },
+      "prediction_flag_differences": {
+        "random_forest": 0,
+        "ensemble": 0,
+        "isolation_forest": 0,
+        "rule_or": 0
+      },
+      "batch_metrics_on_exact_captured_stream": {
+        "random_forest": {
+          "precision": 1.0,
+          "recall": 0.6619718309859155,
+          "f1": 0.7966101694915254,
+          "pr_auc": 0.9965611530796931,
+          "roc_auc": 0.9805770104497956,
+          "true_positives": 188,
+          "false_positives": 0,
+          "false_negatives": 96,
+          "true_negatives": 31,
+          "rows": 315,
+          "positives": 284
+        },
+        "ensemble": {
+          "precision": 1.0,
+          "recall": 0.6619718309859155,
+          "f1": 0.7966101694915254,
+          "pr_auc": 0.998808080053732,
+          "roc_auc": 0.9886415265788278,
+          "true_positives": 188,
+          "false_positives": 0,
+          "false_negatives": 96,
+          "true_negatives": 31,
+          "rows": 315,
+          "positives": 284
+        },
+        "isolation_forest": {
+          "precision": 0.9177631578947368,
+          "recall": 0.9823943661971831,
+          "f1": 0.9489795918367347,
+          "pr_auc": 0.9963250507303949,
+          "roc_auc": 0.9649023171285779,
+          "true_positives": 279,
+          "false_positives": 25,
+          "false_negatives": 5,
+          "true_negatives": 6,
+          "rows": 315,
+          "positives": 284
+        },
+        "rule_or": {
+          "precision": 1.0,
+          "recall": 0.647887323943662,
+          "f1": 0.7863247863247863,
+          "pr_auc": 0.9653476414039794,
+          "roc_auc": 0.823943661971831,
+          "true_positives": 184,
+          "false_positives": 0,
+          "false_negatives": 100,
+          "true_negatives": 31,
+          "rows": 315,
+          "positives": 284
+        }
+      },
+      "feature_absolute_tolerance": 1e-09,
+      "passed": true
+    },
+    "passed": true,
+    "evidence_files": {
+      "manifest.json": {
+        "path": "/evidence/primary-20261205T234542756226Z-s2026/manifest.json",
+        "sha256": "23236445b19e7a5ec86e667990725643da2bcb5b910d24831a3c37c3cf321b28"
+      },
+      "produced.jsonl": {
+        "path": "/evidence/primary-20261205T234542756226Z-s2026/produced.jsonl",
+        "sha256": "6b20348e4120177f981d3a8be728140b77ba9f82b0f034bf822c7df7ddb02f96"
+      },
+      "acks.jsonl": {
+        "path": "/evidence/primary-20261205T234542756226Z-s2026/acks.jsonl",
+        "sha256": "bc69e271c114ccd0f85bffa80c972522f1af252097e2decf398d9f523b06fb18"
+      },
+      "results.jsonl": {
+        "path": "/evidence/primary-20261205T234542756226Z-s2026/results.jsonl",
+        "sha256": "85631d634a3e465466eb6cd24effeae5e961ef0582d0114406bf483dc5b6bbcf"
+      },
+      "lag.jsonl": {
+        "path": "/evidence/primary-20261205T234542756226Z-s2026/lag.jsonl",
+        "sha256": "8c491cd278eff724299e311c84cc3295b59024a941ffa5b4620c6d500065d99c"
+      }
+    },
+    "mlflow_run_id": "33802ee0d4f24c739e91fd9d6354cdf7"
+  },
+  "load_tests": [
+    {
+      "expected_windows": 60,
+      "received_unique_windows": 60,
+      "missing_windows": 0,
+      "ground_truth_window_mismatches": 0,
+      "detectors": {
+        "random_forest": {
+          "window_metrics_observed_only": {
+            "precision": 1.0,
+            "recall": 0.9166666666666666,
+            "f1": 0.9565217391304348,
+            "pr_auc": 1.0,
+            "roc_auc": null,
+            "true_positives": 55,
+            "false_positives": 0,
+            "false_negatives": 5,
+            "true_negatives": 0,
+            "rows": 60,
+            "positives": 60
+          },
+          "eligible_bursts": 176,
+          "detected_bursts": 176,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 25.611414074897766,
+          "p95_time_to_detect_seconds_detected_only": 30.179168939590454
+        },
+        "ensemble": {
+          "window_metrics_observed_only": {
+            "precision": 1.0,
+            "recall": 0.9166666666666666,
+            "f1": 0.9565217391304348,
+            "pr_auc": 1.0,
+            "roc_auc": null,
+            "true_positives": 55,
+            "false_positives": 0,
+            "false_negatives": 5,
+            "true_negatives": 0,
+            "rows": 60,
+            "positives": 60
+          },
+          "eligible_bursts": 176,
+          "detected_bursts": 176,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 25.611414074897766,
+          "p95_time_to_detect_seconds_detected_only": 30.179168939590454
+        },
+        "isolation_forest": {
+          "window_metrics_observed_only": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "pr_auc": 1.0,
+            "roc_auc": null,
+            "true_positives": 60,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "rows": 60,
+            "positives": 60
+          },
+          "eligible_bursts": 176,
+          "detected_bursts": 176,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 25.51532554626465,
+          "p95_time_to_detect_seconds_detected_only": 30.052421271800995
+        },
+        "rule_or": {
+          "window_metrics_observed_only": {
+            "precision": 1.0,
+            "recall": 0.9166666666666666,
+            "f1": 0.9565217391304348,
+            "pr_auc": 1.0,
+            "roc_auc": null,
+            "true_positives": 55,
+            "false_positives": 0,
+            "false_negatives": 5,
+            "true_negatives": 0,
+            "rows": 60,
+            "positives": 60
+          },
+          "eligible_bursts": 176,
+          "detected_bursts": 176,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 25.611414074897766,
+          "p95_time_to_detect_seconds_detected_only": 30.179168939590454
+        }
+      },
+      "event_to_first_final_result_latency": {
+        "definition": "event timestamp to broker LogAppendTime of earliest finalized containing service/window",
+        "events_with_result": 90000,
+        "events_without_result": 0,
+        "p50_seconds": 25.684297561645508,
+        "p95_seconds": 30.18328173160553
+      },
+      "manifest": {
+        "run_id": "load-20261205T235827706907Z-s777",
+        "mode": "load",
+        "seed": 777,
+        "target_events_per_second": 1000.0,
+        "duration_seconds": 90.0,
+        "expected_events": 90000,
+        "anomaly_probability_per_normal_state_event": 0.002,
+        "burst_duration_events_inclusive": [
+          20,
+          60
+        ],
+        "event_clock": "actual UTC immediately before send, shared Docker VM clock",
+        "start_epoch": 1796515108.0545328,
+        "trigger_seconds": 10,
+        "watermark_seconds": 5,
+        "max_offsets_per_trigger": 20000
+      },
+      "input_events": 90000,
+      "kafka_acknowledged_events": 90000,
+      "observed_production_seconds": 89.99996948242188,
+      "achieved_offered_events_per_second": 1000.0003390843164,
+      "completion_seconds_including_drain": 132.97227239608765,
+      "duplicate_result_messages": 0,
+      "observed_anomaly_event_counts": {
+        "normal": 83159,
+        "error_spike": 2225,
+        "rare_template_burst": 2304,
+        "latency_spike": 2312
+      },
+      "positive_window_rate": 1.0,
+      "lag": {
+        "stable": true,
+        "criterion": "achieved offered rate >=95% of target and lag minimum-envelope growth <=5% of target",
+        "warmup_seconds_excluded": 29.999989827473957,
+        "steady_samples": 30,
+        "raw_lag_slope_events_per_second": -11.760712324405818,
+        "lag_minimum_envelope_slope_events_per_second": 1.6628571428571526,
+        "lag_minimum_by_trigger_bucket": {
+          "3": 4193,
+          "4": 4231,
+          "5": 4238,
+          "6": 4255,
+          "7": 4266,
+          "8": 4285
+        },
+        "maximum_lag_events": 12286,
+        "p95_lag_events": 12258.15,
+        "steady_input_processing_events_per_second": 1000.6155849677868
+      },
+      "input_events_confirmed_consumed_by_source_offsets": 90000,
+      "delivery_and_window_integrity_passed": true,
+      "passed": true,
+      "evidence_files": {
+        "manifest.json": {
+          "path": "/evidence/load-20261205T235827706907Z-s777/manifest.json",
+          "sha256": "9011c714204236e944b868cfb570cdf7c42ced9b77ea8030f7e037885a6cb3df"
+        },
+        "produced.jsonl": {
+          "path": "/evidence/load-20261205T235827706907Z-s777/produced.jsonl",
+          "sha256": "41637cbc389ae401810771dd652edc58fcce28b09446e993af206b4dc8ffa1f8"
+        },
+        "acks.jsonl": {
+          "path": "/evidence/load-20261205T235827706907Z-s777/acks.jsonl",
+          "sha256": "2367c4e95bfa98902fb1fb1bf92d876ee03c3ce5f403b3a74d683e05cf28ca76"
+        },
+        "results.jsonl": {
+          "path": "/evidence/load-20261205T235827706907Z-s777/results.jsonl",
+          "sha256": "aac9aae69a692240c0ee7c6b295acd890ba3b16919ab370f86e1ff32148e1b4a"
+        },
+        "lag.jsonl": {
+          "path": "/evidence/load-20261205T235827706907Z-s777/lag.jsonl",
+          "sha256": "2057102b0b0fb878f38c40295263f11c38fc13a529630cc8664495f0227cb1d8"
+        }
+      },
+      "mlflow_run_id": "c1b37a518cee493ba8b5cb6f0e393b8a"
+    },
+    {
+      "expected_windows": 60,
+      "received_unique_windows": 60,
+      "missing_windows": 0,
+      "ground_truth_window_mismatches": 0,
+      "detectors": {
+        "random_forest": {
+          "window_metrics_observed_only": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "pr_auc": 1.0,
+            "roc_auc": null,
+            "true_positives": 60,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "rows": 60,
+            "positives": 60
+          },
+          "eligible_bursts": 353,
+          "detected_bursts": 353,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 25.536538124084473,
+          "p95_time_to_detect_seconds_detected_only": 30.022245121002197
+        },
+        "ensemble": {
+          "window_metrics_observed_only": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "pr_auc": 1.0,
+            "roc_auc": null,
+            "true_positives": 60,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "rows": 60,
+            "positives": 60
+          },
+          "eligible_bursts": 353,
+          "detected_bursts": 353,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 25.536538124084473,
+          "p95_time_to_detect_seconds_detected_only": 30.022245121002197
+        },
+        "isolation_forest": {
+          "window_metrics_observed_only": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "pr_auc": 1.0,
+            "roc_auc": null,
+            "true_positives": 60,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "rows": 60,
+            "positives": 60
+          },
+          "eligible_bursts": 353,
+          "detected_bursts": 353,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 25.536538124084473,
+          "p95_time_to_detect_seconds_detected_only": 30.022245121002197
+        },
+        "rule_or": {
+          "window_metrics_observed_only": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "pr_auc": 1.0,
+            "roc_auc": null,
+            "true_positives": 60,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "rows": 60,
+            "positives": 60
+          },
+          "eligible_bursts": 353,
+          "detected_bursts": 353,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 25.536538124084473,
+          "p95_time_to_detect_seconds_detected_only": 30.022245121002197
+        }
+      },
+      "event_to_first_final_result_latency": {
+        "definition": "event timestamp to broker LogAppendTime of earliest finalized containing service/window",
+        "events_with_result": 180000,
+        "events_without_result": 0,
+        "p50_seconds": 25.6466281414032,
+        "p95_seconds": 30.190510869026184
+      },
+      "manifest": {
+        "run_id": "load-20261206T000044050363Z-s778",
+        "mode": "load",
+        "seed": 778,
+        "target_events_per_second": 2000.0,
+        "duration_seconds": 90.0,
+        "expected_events": 180000,
+        "anomaly_probability_per_normal_state_event": 0.002,
+        "burst_duration_events_inclusive": [
+          20,
+          60
+        ],
+        "event_clock": "actual UTC immediately before send, shared Docker VM clock",
+        "start_epoch": 1796515244.3844256,
+        "trigger_seconds": 10,
+        "watermark_seconds": 5,
+        "max_offsets_per_trigger": 20000
+      },
+      "input_events": 180000,
+      "kafka_acknowledged_events": 180000,
+      "observed_production_seconds": 90.00045728683472,
+      "achieved_offered_events_per_second": 1999.9898381219718,
+      "completion_seconds_including_drain": 136.73140263557434,
+      "duplicate_result_messages": 0,
+      "observed_anomaly_event_counts": {
+        "normal": 166021,
+        "latency_spike": 5702,
+        "error_spike": 4519,
+        "rare_template_burst": 3758
+      },
+      "positive_window_rate": 1.0,
+      "lag": {
+        "stable": true,
+        "criterion": "achieved offered rate >=95% of target and lag minimum-envelope growth <=5% of target",
+        "warmup_seconds_excluded": 30,
+        "steady_samples": 30,
+        "raw_lag_slope_events_per_second": 3.8706074020726415,
+        "lag_minimum_envelope_slope_events_per_second": 4.019999999999996,
+        "lag_minimum_by_trigger_bucket": {
+          "3": 5073,
+          "4": 5098,
+          "5": 5124,
+          "6": 5192,
+          "7": 5226,
+          "8": 5264
+        },
+        "maximum_lag_events": 21261,
+        "p95_lag_events": 21171.85,
+        "steady_input_processing_events_per_second": 2000.8981641353457
+      },
+      "input_events_confirmed_consumed_by_source_offsets": 180000,
+      "delivery_and_window_integrity_passed": true,
+      "passed": true,
+      "evidence_files": {
+        "manifest.json": {
+          "path": "/evidence/load-20261206T000044050363Z-s778/manifest.json",
+          "sha256": "099bb3947dfa71d2917ad2a4d1cd053e11cd1b8d5876f40c537f992f5c8ee8a8"
+        },
+        "produced.jsonl": {
+          "path": "/evidence/load-20261206T000044050363Z-s778/produced.jsonl",
+          "sha256": "ef80d56b76706908e1b0f60c6e8efc04fdde97109cc750bccee41411bd6556d8"
+        },
+        "acks.jsonl": {
+          "path": "/evidence/load-20261206T000044050363Z-s778/acks.jsonl",
+          "sha256": "478505e2aab84fe36fba86aec4146fe718425cfd7c4c056c2e7fdbb5a0c6f63c"
+        },
+        "results.jsonl": {
+          "path": "/evidence/load-20261206T000044050363Z-s778/results.jsonl",
+          "sha256": "9cf3e388b3419b1a1b6b9e1f5a13dec0a2dd1e0c0229399772cb5ca9eeb1a5fb"
+        },
+        "lag.jsonl": {
+          "path": "/evidence/load-20261206T000044050363Z-s778/lag.jsonl",
+          "sha256": "cd28a2d4d41b8d2c8228af7e00ecf37056804bdee292f80f91e383a43e0f72bd"
+        }
+      },
+      "mlflow_run_id": "a5a29076201f4a2993c142ef4ae65b38"
+    },
+    {
+      "expected_windows": 60,
+      "received_unique_windows": 60,
+      "missing_windows": 0,
+      "ground_truth_window_mismatches": 0,
+      "detectors": {
+        "random_forest": {
+          "window_metrics_observed_only": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "pr_auc": 1.0,
+            "roc_auc": null,
+            "true_positives": 60,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "rows": 60,
+            "positives": 60
+          },
+          "eligible_bursts": 489,
+          "detected_bursts": 489,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 50.813709020614624,
+          "p95_time_to_detect_seconds_detected_only": 68.7408106803894
+        },
+        "ensemble": {
+          "window_metrics_observed_only": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "pr_auc": 1.0,
+            "roc_auc": null,
+            "true_positives": 60,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "rows": 60,
+            "positives": 60
+          },
+          "eligible_bursts": 489,
+          "detected_bursts": 489,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 50.813709020614624,
+          "p95_time_to_detect_seconds_detected_only": 68.7408106803894
+        },
+        "isolation_forest": {
+          "window_metrics_observed_only": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "pr_auc": 1.0,
+            "roc_auc": null,
+            "true_positives": 60,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "rows": 60,
+            "positives": 60
+          },
+          "eligible_bursts": 489,
+          "detected_bursts": 489,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 50.813709020614624,
+          "p95_time_to_detect_seconds_detected_only": 68.7408106803894
+        },
+        "rule_or": {
+          "window_metrics_observed_only": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "pr_auc": 1.0,
+            "roc_auc": null,
+            "true_positives": 60,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "rows": 60,
+            "positives": 60
+          },
+          "eligible_bursts": 489,
+          "detected_bursts": 489,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 50.813709020614624,
+          "p95_time_to_detect_seconds_detected_only": 68.7408106803894
+        }
+      },
+      "event_to_first_final_result_latency": {
+        "definition": "event timestamp to broker LogAppendTime of earliest finalized containing service/window",
+        "events_with_result": 270000,
+        "events_without_result": 0,
+        "p50_seconds": 50.89384198188782,
+        "p95_seconds": 68.96370422840118
+      },
+      "manifest": {
+        "run_id": "load-20261206T000305106798Z-s779",
+        "mode": "load",
+        "seed": 779,
+        "target_events_per_second": 3000.0,
+        "duration_seconds": 90.0,
+        "expected_events": 270000,
+        "anomaly_probability_per_normal_state_event": 0.002,
+        "burst_duration_events_inclusive": [
+          20,
+          60
+        ],
+        "event_clock": "actual UTC immediately before send, shared Docker VM clock",
+        "start_epoch": 1796515385.445003,
+        "trigger_seconds": 10,
+        "watermark_seconds": 5,
+        "max_offsets_per_trigger": 20000
+      },
+      "input_events": 270000,
+      "kafka_acknowledged_events": 270000,
+      "observed_production_seconds": 90.0013427734375,
+      "achieved_offered_events_per_second": 2999.9552415531994,
+      "completion_seconds_including_drain": 145.53324675559998,
+      "duplicate_result_messages": 0,
+      "observed_anomaly_event_counts": {
+        "normal": 250317,
+        "latency_spike": 6344,
+        "error_spike": 6241,
+        "rare_template_burst": 7098
+      },
+      "positive_window_rate": 1.0,
+      "lag": {
+        "stable": false,
+        "criterion": "achieved offered rate >=95% of target and lag minimum-envelope growth <=5% of target",
+        "warmup_seconds_excluded": 30,
+        "steady_samples": 30,
+        "raw_lag_slope_events_per_second": 1002.5746554654822,
+        "lag_minimum_envelope_slope_events_per_second": 1003.7228571428568,
+        "lag_minimum_by_trigger_bucket": {
+          "3": 36850,
+          "4": 46869,
+          "5": 56915,
+          "6": 66961,
+          "7": 76988,
+          "8": 87030
+        },
+        "maximum_lag_events": 105059,
+        "p95_lag_events": 97233.9,
+        "steady_input_processing_events_per_second": 2015.6845250564884
+      },
+      "input_events_confirmed_consumed_by_source_offsets": 270000,
+      "delivery_and_window_integrity_passed": true,
+      "passed": true,
+      "evidence_files": {
+        "manifest.json": {
+          "path": "/evidence/load-20261206T000305106798Z-s779/manifest.json",
+          "sha256": "089b5857897ecbeb8668e9a59676b427276642e60afa437a12fff3ba5a93dfd5"
+        },
+        "produced.jsonl": {
+          "path": "/evidence/load-20261206T000305106798Z-s779/produced.jsonl",
+          "sha256": "8043b180fdc4abbc62ee1b675a927b2c2857e015b62351898442567d53c94928"
+        },
+        "acks.jsonl": {
+          "path": "/evidence/load-20261206T000305106798Z-s779/acks.jsonl",
+          "sha256": "4d0353184cc5b0fb7c88e4f544b812184252cd207d921ec19a3a304b6789d825"
+        },
+        "results.jsonl": {
+          "path": "/evidence/load-20261206T000305106798Z-s779/results.jsonl",
+          "sha256": "22af54b7daa9286f1a70c6cae342c7b6ad01adaa3b7d98b0e76f4cc639c07db5"
+        },
+        "lag.jsonl": {
+          "path": "/evidence/load-20261206T000305106798Z-s779/lag.jsonl",
+          "sha256": "508ade32da678616cdee6d4624cada0c996c458e03fbd1637fdc9c1462606696"
+        }
+      },
+      "mlflow_run_id": "b4decd852c0e4a4a90cc986c7259f7e3"
+    }
+  ],
+  "smoke_checks": [
+    {
+      "expected_windows": 35,
+      "received_unique_windows": 35,
+      "missing_windows": 0,
+      "ground_truth_window_mismatches": 0,
+      "detectors": {
+        "random_forest": {
+          "window_metrics_observed_only": {
+            "precision": 0.9655172413793104,
+            "recall": 0.9333333333333333,
+            "f1": 0.9491525423728814,
+            "pr_auc": 0.9968055555555555,
+            "roc_auc": 0.98,
+            "true_positives": 28,
+            "false_positives": 1,
+            "false_negatives": 2,
+            "true_negatives": 4,
+            "rows": 35,
+            "positives": 30
+          },
+          "eligible_bursts": 6,
+          "detected_bursts": 6,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 24.60640060901642,
+          "p95_time_to_detect_seconds_detected_only": 28.627549707889557
+        },
+        "ensemble": {
+          "window_metrics_observed_only": {
+            "precision": 0.9666666666666667,
+            "recall": 0.9666666666666667,
+            "f1": 0.9666666666666667,
+            "pr_auc": 0.9949673202614379,
+            "roc_auc": 0.9666666666666667,
+            "true_positives": 29,
+            "false_positives": 1,
+            "false_negatives": 1,
+            "true_negatives": 4,
+            "rows": 35,
+            "positives": 30
+          },
+          "eligible_bursts": 6,
+          "detected_bursts": 6,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 24.60640060901642,
+          "p95_time_to_detect_seconds_detected_only": 28.627549707889557
+        },
+        "isolation_forest": {
+          "window_metrics_observed_only": {
+            "precision": 0.9655172413793104,
+            "recall": 0.9333333333333333,
+            "f1": 0.9491525423728814,
+            "pr_auc": 0.9968055555555555,
+            "roc_auc": 0.98,
+            "true_positives": 28,
+            "false_positives": 1,
+            "false_negatives": 2,
+            "true_negatives": 4,
+            "rows": 35,
+            "positives": 30
+          },
+          "eligible_bursts": 6,
+          "detected_bursts": 6,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 24.60640060901642,
+          "p95_time_to_detect_seconds_detected_only": 28.627549707889557
+        },
+        "rule_or": {
+          "window_metrics_observed_only": {
+            "precision": 0.9642857142857143,
+            "recall": 0.9,
+            "f1": 0.9310344827586207,
+            "pr_auc": 0.9806738570071903,
+            "roc_auc": 0.9133333333333333,
+            "true_positives": 27,
+            "false_positives": 1,
+            "false_negatives": 3,
+            "true_negatives": 4,
+            "rows": 35,
+            "positives": 30
+          },
+          "eligible_bursts": 6,
+          "detected_bursts": 6,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 24.60640060901642,
+          "p95_time_to_detect_seconds_detected_only": 28.627549707889557
+        }
+      },
+      "event_to_first_final_result_latency": {
+        "definition": "event timestamp to broker LogAppendTime of earliest finalized containing service/window",
+        "events_with_result": 400,
+        "events_without_result": 0,
+        "p50_seconds": 26.132975935935974,
+        "p95_seconds": 30.62784970998764
+      },
+      "manifest": {
+        "run_id": "smoke-20261205T234343242720Z-s915",
+        "mode": "smoke",
+        "seed": 915,
+        "target_events_per_second": 10,
+        "duration_seconds": 40,
+        "expected_events": 400,
+        "anomaly_probability_per_normal_state_event": 0.02,
+        "burst_duration_events_inclusive": [
+          20,
+          60
+        ],
+        "event_clock": "actual UTC immediately before send, shared Docker VM clock",
+        "start_epoch": 1796514223.5839076,
+        "trigger_seconds": 10,
+        "watermark_seconds": 5,
+        "max_offsets_per_trigger": 20000
+      },
+      "input_events": 400,
+      "kafka_acknowledged_events": 400,
+      "observed_production_seconds": 40.00066304206848,
+      "achieved_offered_events_per_second": 9.99983424223049,
+      "completion_seconds_including_drain": 87.47865080833435,
+      "duplicate_result_messages": 0,
+      "observed_anomaly_event_counts": {
+        "normal": 174,
+        "latency_spike": 25,
+        "error_spike": 133,
+        "rare_template_burst": 68
+      },
+      "positive_window_rate": 0.8571428571428571,
+      "lag": {
+        "stable": true,
+        "criterion": "achieved offered rate >=95% of target and lag minimum-envelope growth <=5% of target",
+        "warmup_seconds_excluded": 13.333554347356161,
+        "steady_samples": 13,
+        "raw_lag_slope_events_per_second": -1.2602699153476111,
+        "lag_minimum_envelope_slope_events_per_second": -2.0000000000000018,
+        "lag_minimum_by_trigger_bucket": {
+          "1": 77,
+          "2": 17,
+          "3": 37
+        },
+        "maximum_lag_events": 157,
+        "p95_lag_events": 144.99999999999997,
+        "steady_input_processing_events_per_second": 10.334739103403164
+      },
+      "input_events_confirmed_consumed_by_source_offsets": 400,
+      "delivery_and_window_integrity_passed": true,
+      "batch_replay": {
+        "batch_windows": 35,
+        "missing_online_windows": 0,
+        "extra_online_windows": 0,
+        "maximum_absolute_feature_differences": {
+          "request_count": 0,
+          "error_rate": 0.0,
+          "avg_latency_ms": 0.0,
+          "p95_latency_ms": 0,
+          "distinct_template_count": 0,
+          "rare_template_count": 0,
+          "rare_template_rate": 0.0
+        },
+        "maximum_absolute_score_differences": {
+          "random_forest": 0.0,
+          "ensemble": 0.0,
+          "isolation_forest": 0.0,
+          "rule_or": 0.0
+        },
+        "prediction_flag_differences": {
+          "random_forest": 0,
+          "ensemble": 0,
+          "isolation_forest": 0,
+          "rule_or": 0
+        },
+        "batch_metrics_on_exact_captured_stream": {
+          "random_forest": {
+            "precision": 0.9655172413793104,
+            "recall": 0.9333333333333333,
+            "f1": 0.9491525423728814,
+            "pr_auc": 0.9968055555555555,
+            "roc_auc": 0.98,
+            "true_positives": 28,
+            "false_positives": 1,
+            "false_negatives": 2,
+            "true_negatives": 4,
+            "rows": 35,
+            "positives": 30
+          },
+          "ensemble": {
+            "precision": 0.9666666666666667,
+            "recall": 0.9666666666666667,
+            "f1": 0.9666666666666667,
+            "pr_auc": 0.9949673202614379,
+            "roc_auc": 0.9666666666666667,
+            "true_positives": 29,
+            "false_positives": 1,
+            "false_negatives": 1,
+            "true_negatives": 4,
+            "rows": 35,
+            "positives": 30
+          },
+          "isolation_forest": {
+            "precision": 0.9655172413793104,
+            "recall": 0.9333333333333333,
+            "f1": 0.9491525423728814,
+            "pr_auc": 0.9968055555555555,
+            "roc_auc": 0.98,
+            "true_positives": 28,
+            "false_positives": 1,
+            "false_negatives": 2,
+            "true_negatives": 4,
+            "rows": 35,
+            "positives": 30
+          },
+          "rule_or": {
+            "precision": 0.9642857142857143,
+            "recall": 0.9,
+            "f1": 0.9310344827586207,
+            "pr_auc": 0.9806738570071903,
+            "roc_auc": 0.9133333333333333,
+            "true_positives": 27,
+            "false_positives": 1,
+            "false_negatives": 3,
+            "true_negatives": 4,
+            "rows": 35,
+            "positives": 30
+          }
+        },
+        "feature_absolute_tolerance": 1e-09,
+        "passed": true
+      },
+      "passed": true,
+      "evidence_files": {
+        "manifest.json": {
+          "path": "/evidence/smoke-20261205T234343242720Z-s915/manifest.json",
+          "sha256": "0409858f4cb631a990bd15aa77e0052033c3354bb55c6c981b2e43b588c19805"
+        },
+        "produced.jsonl": {
+          "path": "/evidence/smoke-20261205T234343242720Z-s915/produced.jsonl",
+          "sha256": "ad9698c2cdedd58b39253c4c67e188ba1b501d29373cf4e63f13fd4a98d24800"
+        },
+        "acks.jsonl": {
+          "path": "/evidence/smoke-20261205T234343242720Z-s915/acks.jsonl",
+          "sha256": "71ae954d86e57ebc88333e19730b4434e64c569dd738a8d00110654cceff17d3"
+        },
+        "results.jsonl": {
+          "path": "/evidence/smoke-20261205T234343242720Z-s915/results.jsonl",
+          "sha256": "64ac894ef80f6253497e0bc892311fffc00a28f6136616b9f8e842866cf79b1b"
+        },
+        "lag.jsonl": {
+          "path": "/evidence/smoke-20261205T234343242720Z-s915/lag.jsonl",
+          "sha256": "2b61c1b3e7fc6c8027057084cec42b4d819f75cdc28bfe771919ab5dd7da0e7a"
+        }
+      },
+      "mlflow_run_id": "82fb8b810aa1490bbf0e27f7440a2d3d"
+    },
+    {
+      "expected_windows": 33,
+      "received_unique_windows": 33,
+      "missing_windows": 0,
+      "ground_truth_window_mismatches": 0,
+      "detectors": {
+        "random_forest": {
+          "window_metrics_observed_only": {
+            "precision": 0.9666666666666667,
+            "recall": 0.9666666666666667,
+            "f1": 0.9666666666666667,
+            "pr_auc": 0.9969696969696968,
+            "roc_auc": 0.9666666666666667,
+            "true_positives": 29,
+            "false_positives": 1,
+            "false_negatives": 1,
+            "true_negatives": 2,
+            "rows": 33,
+            "positives": 30
+          },
+          "eligible_bursts": 6,
+          "detected_bursts": 6,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 25.98720407485962,
+          "p95_time_to_detect_seconds_detected_only": 27.678065359592438
+        },
+        "ensemble": {
+          "window_metrics_observed_only": {
+            "precision": 0.9666666666666667,
+            "recall": 0.9666666666666667,
+            "f1": 0.9666666666666667,
+            "pr_auc": 0.9966641947843282,
+            "roc_auc": 0.9666666666666668,
+            "true_positives": 29,
+            "false_positives": 1,
+            "false_negatives": 1,
+            "true_negatives": 2,
+            "rows": 33,
+            "positives": 30
+          },
+          "eligible_bursts": 6,
+          "detected_bursts": 6,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 25.98720407485962,
+          "p95_time_to_detect_seconds_detected_only": 27.678065359592438
+        },
+        "isolation_forest": {
+          "window_metrics_observed_only": {
+            "precision": 0.90625,
+            "recall": 0.9666666666666667,
+            "f1": 0.9354838709677419,
+            "pr_auc": 0.9698079177768091,
+            "roc_auc": 0.7777777777777778,
+            "true_positives": 29,
+            "false_positives": 3,
+            "false_negatives": 1,
+            "true_negatives": 0,
+            "rows": 33,
+            "positives": 30
+          },
+          "eligible_bursts": 6,
+          "detected_bursts": 6,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 25.98720407485962,
+          "p95_time_to_detect_seconds_detected_only": 27.678065359592438
+        },
+        "rule_or": {
+          "window_metrics_observed_only": {
+            "precision": 0.9666666666666667,
+            "recall": 0.9666666666666667,
+            "f1": 0.9666666666666667,
+            "pr_auc": 0.9784552100270425,
+            "roc_auc": 0.8333333333333335,
+            "true_positives": 29,
+            "false_positives": 1,
+            "false_negatives": 1,
+            "true_negatives": 2,
+            "rows": 33,
+            "positives": 30
+          },
+          "eligible_bursts": 6,
+          "detected_bursts": 6,
+          "missed_bursts": 0,
+          "median_time_to_detect_seconds_detected_only": 25.98720407485962,
+          "p95_time_to_detect_seconds_detected_only": 27.678065359592438
+        }
+      },
+      "event_to_first_final_result_latency": {
+        "definition": "event timestamp to broker LogAppendTime of earliest finalized containing service/window",
+        "events_with_result": 400,
+        "events_without_result": 0,
+        "p50_seconds": 26.001360535621643,
+        "p95_seconds": 30.47134435176849
+      },
+      "manifest": {
+        "run_id": "smoke-20261206T000750119277Z-s915",
+        "mode": "smoke",
+        "seed": 915,
+        "target_events_per_second": 10,
+        "duration_seconds": 40,
+        "expected_events": 400,
+        "anomaly_probability_per_normal_state_event": 0.02,
+        "burst_duration_events_inclusive": [
+          20,
+          60
+        ],
+        "event_clock": "actual UTC immediately before send, shared Docker VM clock",
+        "start_epoch": 1796515670.4541798,
+        "trigger_seconds": 10,
+        "watermark_seconds": 5,
+        "max_offsets_per_trigger": 20000
+      },
+      "input_events": 400,
+      "kafka_acknowledged_events": 400,
+      "observed_production_seconds": 40.00430107116699,
+      "achieved_offered_events_per_second": 9.998924847815903,
+      "completion_seconds_including_drain": 91.53420686721802,
+      "duplicate_result_messages": 0,
+      "observed_anomaly_event_counts": {
+        "normal": 174,
+        "latency_spike": 25,
+        "error_spike": 133,
+        "rare_template_burst": 68
+      },
+      "positive_window_rate": 0.9090909090909091,
+      "lag": {
+        "stable": true,
+        "criterion": "achieved offered rate >=95% of target and lag minimum-envelope growth <=5% of target",
+        "warmup_seconds_excluded": 13.33476702372233,
+        "steady_samples": 13,
+        "raw_lag_slope_events_per_second": 0.38408666264344765,
+        "lag_minimum_envelope_slope_events_per_second": -2.980406084782814e-16,
+        "lag_minimum_by_trigger_bucket": {
+          "1": 46,
+          "2": 46,
+          "3": 46
+        },
+        "maximum_lag_events": 126,
+        "p95_lag_events": 126.0,
+        "steady_input_processing_events_per_second": 10.343074443703637
+      },
+      "input_events_confirmed_consumed_by_source_offsets": 400,
+      "delivery_and_window_integrity_passed": true,
+      "batch_replay": {
+        "batch_windows": 33,
+        "missing_online_windows": 0,
+        "extra_online_windows": 0,
+        "maximum_absolute_feature_differences": {
+          "request_count": 0,
+          "error_rate": 0.0,
+          "avg_latency_ms": 0.0,
+          "p95_latency_ms": 0,
+          "distinct_template_count": 0,
+          "rare_template_count": 0,
+          "rare_template_rate": 0.0
+        },
+        "maximum_absolute_score_differences": {
+          "random_forest": 0.0,
+          "ensemble": 0.0,
+          "isolation_forest": 0.0,
+          "rule_or": 0.0
+        },
+        "prediction_flag_differences": {
+          "random_forest": 0,
+          "ensemble": 0,
+          "isolation_forest": 0,
+          "rule_or": 0
+        },
+        "batch_metrics_on_exact_captured_stream": {
+          "random_forest": {
+            "precision": 0.9666666666666667,
+            "recall": 0.9666666666666667,
+            "f1": 0.9666666666666667,
+            "pr_auc": 0.9969696969696968,
+            "roc_auc": 0.9666666666666667,
+            "true_positives": 29,
+            "false_positives": 1,
+            "false_negatives": 1,
+            "true_negatives": 2,
+            "rows": 33,
+            "positives": 30
+          },
+          "ensemble": {
+            "precision": 0.9666666666666667,
+            "recall": 0.9666666666666667,
+            "f1": 0.9666666666666667,
+            "pr_auc": 0.9966641947843282,
+            "roc_auc": 0.9666666666666668,
+            "true_positives": 29,
+            "false_positives": 1,
+            "false_negatives": 1,
+            "true_negatives": 2,
+            "rows": 33,
+            "positives": 30
+          },
+          "isolation_forest": {
+            "precision": 0.90625,
+            "recall": 0.9666666666666667,
+            "f1": 0.9354838709677419,
+            "pr_auc": 0.9698079177768091,
+            "roc_auc": 0.7777777777777778,
+            "true_positives": 29,
+            "false_positives": 3,
+            "false_negatives": 1,
+            "true_negatives": 0,
+            "rows": 33,
+            "positives": 30
+          },
+          "rule_or": {
+            "precision": 0.9666666666666667,
+            "recall": 0.9666666666666667,
+            "f1": 0.9666666666666667,
+            "pr_auc": 0.9784552100270425,
+            "roc_auc": 0.8333333333333335,
+            "true_positives": 29,
+            "false_positives": 1,
+            "false_negatives": 1,
+            "true_negatives": 2,
+            "rows": 33,
+            "positives": 30
+          }
+        },
+        "feature_absolute_tolerance": 1e-09,
+        "passed": true
+      },
+      "passed": true,
+      "evidence_files": {
+        "manifest.json": {
+          "path": "/evidence/smoke-20261206T000750119277Z-s915/manifest.json",
+          "sha256": "2f987309364e5db1ffc4df64f4d96f090314101599f27bb7185ab7a3d248258a"
+        },
+        "produced.jsonl": {
+          "path": "/evidence/smoke-20261206T000750119277Z-s915/produced.jsonl",
+          "sha256": "59b305c6eba754dfba8f33bbe88e2186709c335bee2ffe0ff4c6b9e6d395de11"
+        },
+        "acks.jsonl": {
+          "path": "/evidence/smoke-20261206T000750119277Z-s915/acks.jsonl",
+          "sha256": "d6d6950f6dcec0e7dd997a71b6191c4062be0cc84d4ce00c7e572bf55ea7d8d9"
+        },
+        "results.jsonl": {
+          "path": "/evidence/smoke-20261206T000750119277Z-s915/results.jsonl",
+          "sha256": "eb5963e0039eb2ea157ea4e72cc9838c2ddb5cedc99360b468faa7bf6b3be9ae"
+        },
+        "lag.jsonl": {
+          "path": "/evidence/smoke-20261206T000750119277Z-s915/lag.jsonl",
+          "sha256": "cf66ebca68e87d8425bbe10486d553ac5d8fa55a617078cb707b2ce382646df4"
+        }
+      },
+      "mlflow_run_id": "816d4c3e70fd421fbabbd8fb896f1c70"
+    }
+  ],
+  "attempts": [
+    {
+      "run_id": "load-20261205T235827706907Z-s777",
+      "passed": true,
+      "mode": "load"
+    },
+    {
+      "run_id": "load-20261206T000044050363Z-s778",
+      "passed": true,
+      "mode": "load"
+    },
+    {
+      "run_id": "load-20261206T000305106798Z-s779",
+      "passed": true,
+      "mode": "load"
+    },
+    {
+      "run_id": "primary-20261205T234542756226Z-s2026",
+      "passed": true,
+      "mode": "primary"
+    },
+    {
+      "run_id": "smoke-20261205T234229272433Z-s915",
+      "mode": "smoke",
+      "passed": false,
+      "status": "aborted or failed before summary; raw attempt retained locally"
+    },
+    {
+      "run_id": "smoke-20261205T234343242720Z-s915",
+      "passed": true,
+      "mode": "smoke"
+    },
+    {
+      "run_id": "smoke-20261206T000750119277Z-s915",
+      "passed": true,
+      "mode": "smoke"
+    }
+  ],
+  "highest_tested_stable_events_per_second": 2000.0,
+  "load_claim_scope": "Highest tested stable rate for the stated local stack/configuration and short duration; not an exact maximum or production capacity",
+  "offline_comparison": {
+    "random_forest": {
+      "point": {
+        "precision": 0.9783393501805054,
+        "recall": 0.8474046278924328,
+        "f1": 0.9081769436997319,
+        "pr_auc": 0.940303994287821,
+        "roc_auc": 0.9663219451973954,
+        "true_positives": 1355,
+        "false_positives": 30,
+        "false_negatives": 244,
+        "true_negatives": 8361,
+        "rows": 9990,
+        "positives": 1599
+      },
+      "ci95": {
+        "precision": {
+          "low": 0.9675470527418024,
+          "high": 0.9868892709132291,
+          "valid_replicates": 1000
+        },
+        "recall": {
+          "low": 0.8142567839619167,
+          "high": 0.8767761305182513,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "low": 0.8873983951584834,
+          "high": 0.925773222882409,
+          "valid_replicates": 1000
+        },
+        "pr_auc": {
+          "low": 0.9255784568017251,
+          "high": 0.9529566911153462,
+          "valid_replicates": 1000
+        },
+        "roc_auc": {
+          "low": 0.9581014932902603,
+          "high": 0.974057541982489,
+          "valid_replicates": 1000
+        }
+      },
+      "bootstrap_blocks": 68
+    },
+    "ensemble": {
+      "point": {
+        "precision": 0.9577167019027484,
+        "recall": 0.849906191369606,
+        "f1": 0.9005964214711729,
+        "pr_auc": 0.9398945720821617,
+        "roc_auc": 0.9686832783181659,
+        "true_positives": 1359,
+        "false_positives": 60,
+        "false_negatives": 240,
+        "true_negatives": 8331,
+        "rows": 9990,
+        "positives": 1599
+      },
+      "ci95": {
+        "precision": {
+          "low": 0.9448521769819038,
+          "high": 0.968421571680681,
+          "valid_replicates": 1000
+        },
+        "recall": {
+          "low": 0.8228338646139436,
+          "high": 0.8763605913605913,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "low": 0.8821277569947783,
+          "high": 0.9166979137139293,
+          "valid_replicates": 1000
+        },
+        "pr_auc": {
+          "low": 0.9249023297304525,
+          "high": 0.9525801511384071,
+          "valid_replicates": 1000
+        },
+        "roc_auc": {
+          "low": 0.9610370865982532,
+          "high": 0.9755173792012523,
+          "valid_replicates": 1000
+        }
+      },
+      "bootstrap_blocks": 68
+    },
+    "isolation_forest": {
+      "point": {
+        "precision": 0.8393919365499009,
+        "recall": 0.7942464040025016,
+        "f1": 0.8161953727506427,
+        "pr_auc": 0.8872119471011906,
+        "roc_auc": 0.9546036735359791,
+        "true_positives": 1270,
+        "false_positives": 243,
+        "false_negatives": 329,
+        "true_negatives": 8148,
+        "rows": 9990,
+        "positives": 1599
+      },
+      "ci95": {
+        "precision": {
+          "low": 0.7998337690652371,
+          "high": 0.8701530136989921,
+          "valid_replicates": 1000
+        },
+        "recall": {
+          "low": 0.7657335550628234,
+          "high": 0.8188482667419348,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "low": 0.7881695286443814,
+          "high": 0.8393752926405655,
+          "valid_replicates": 1000
+        },
+        "pr_auc": {
+          "low": 0.8626037191021904,
+          "high": 0.906342180699151,
+          "valid_replicates": 1000
+        },
+        "roc_auc": {
+          "low": 0.9472205913895416,
+          "high": 0.9615224841765616,
+          "valid_replicates": 1000
+        }
+      },
+      "bootstrap_blocks": 68
+    },
+    "rule_or": {
+      "point": {
+        "precision": 0.8369883040935673,
+        "recall": 0.716072545340838,
+        "f1": 0.7718233906302663,
+        "pr_auc": 0.7475263666002735,
+        "roc_auc": 0.8523224912125912,
+        "true_positives": 1145,
+        "false_positives": 223,
+        "false_negatives": 454,
+        "true_negatives": 8168,
+        "rows": 9990,
+        "positives": 1599
+      },
+      "ci95": {
+        "precision": {
+          "low": 0.7887979271328976,
+          "high": 0.8764680850536153,
+          "valid_replicates": 1000
+        },
+        "recall": {
+          "low": 0.6681277015882495,
+          "high": 0.7632753710913318,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "low": 0.7285966921437033,
+          "high": 0.809141815870012,
+          "valid_replicates": 1000
+        },
+        "pr_auc": {
+          "low": 0.6969667288683331,
+          "high": 0.7914977451302063,
+          "valid_replicates": 1000
+        },
+        "roc_auc": {
+          "low": 0.8267458502382615,
+          "high": 0.8768833725596614,
+          "valid_replicates": 1000
+        }
+      },
+      "bootstrap_blocks": 68
+    }
+  },
+  "docker_environment": {
+    "host_cpu": "Apple M5",
+    "host_memory_bytes": 17179869184,
+    "docker": {
+      "ServerVersion": "29.8.2",
+      "Architecture": "aarch64",
+      "NCPU": 10,
+      "MemTotal": 8319504384,
+      "OperatingSystem": "Docker Desktop"
+    },
+    "containers": [
+      {
+        "name": "/log-anomaly-runner-run-2f023b1e2167",
+        "image": "log-anomaly-runtime:phase-c",
+        "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+        "memory_limit_bytes": 1610612736,
+        "cpu_limit_nanocpus": 2000000000,
+        "oom_killed": false,
+        "status": "running"
+      },
+      {
+        "name": "/log-anomaly-dashboard-1",
+        "image": "log-anomaly-runtime:phase-c",
+        "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+        "memory_limit_bytes": 268435456,
+        "cpu_limit_nanocpus": 500000000,
+        "oom_killed": false,
+        "status": "running"
+      },
+      {
+        "name": "/log-anomaly-spark-streaming-infer-1",
+        "image": "log-anomaly-runtime:phase-c",
+        "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+        "memory_limit_bytes": 2147483648,
+        "cpu_limit_nanocpus": 2000000000,
+        "oom_killed": false,
+        "status": "running"
+      },
+      {
+        "name": "/log-anomaly-bootstrap-1",
+        "image": "log-anomaly-runtime:phase-c",
+        "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+        "memory_limit_bytes": 536870912,
+        "cpu_limit_nanocpus": 1000000000,
+        "oom_killed": false,
+        "status": "exited"
+      },
+      {
+        "name": "/log-anomaly-mlflow-1",
+        "image": "log-anomaly-runtime:phase-c",
+        "image_id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+        "memory_limit_bytes": 805306368,
+        "cpu_limit_nanocpus": 1000000000,
+        "oom_killed": false,
+        "status": "running"
+      },
+      {
+        "name": "/log-anomaly-kafka-1",
+        "image": "apache/kafka:3.7.2@sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34",
+        "image_id": "sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34",
+        "memory_limit_bytes": 1073741824,
+        "cpu_limit_nanocpus": 1500000000,
+        "oom_killed": false,
+        "status": "running"
+      }
+    ],
+    "images": [
+      {
+        "id": "sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34",
+        "tags": [
+          "apache/kafka@sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34"
+        ],
+        "digests": [
+          "apache/kafka@sha256:8bd63e1bd445e5e19427a4bdbcc3d23bf6efd774b058a41b36ba87fda7623e34"
+        ],
+        "architecture": "arm64",
+        "os": "linux"
+      },
+      {
+        "id": "sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6",
+        "tags": [
+          "log-anomaly-runtime:phase-c"
+        ],
+        "digests": [
+          "log-anomaly-runtime@sha256:dbbbf7a4f6e82eab3027330835d2982a4026c9b2ab8a7afb4cccc70a136604d6"
+        ],
+        "architecture": "arm64",
+        "os": "linux"
+      }
+    ],
+    "post_run_states": [
+      {
+        "name": "/log-anomaly-dashboard-1",
+        "status": "running",
+        "oom_killed": false,
+        "restart_count": 0,
+        "health": "healthy"
+      },
+      {
+        "name": "/log-anomaly-spark-streaming-infer-1",
+        "status": "running",
+        "oom_killed": false,
+        "restart_count": 0,
+        "health": "healthy"
+      },
+      {
+        "name": "/log-anomaly-bootstrap-1",
+        "status": "exited",
+        "oom_killed": false,
+        "restart_count": 0,
+        "health": null
+      },
+      {
+        "name": "/log-anomaly-mlflow-1",
+        "status": "running",
+        "oom_killed": false,
+        "restart_count": 0,
+        "health": "healthy"
+      },
+      {
+        "name": "/log-anomaly-kafka-1",
+        "status": "running",
+        "oom_killed": false,
+        "restart_count": 0,
+        "health": "healthy"
+      }
+    ]
+  },
+  "sampled_resources": {
+    "samples": 117,
+    "maximum_sampled_total_container_memory_bytes": 2862310490.112,
+    "sampling_interval_seconds_approximately": 12,
+    "definition": "Docker stats working-set samples, not an instantaneous peak or whole-host memory"
+  },
+  "model_manifest": {
+    "dataset_sha256": "ec2d3bfb9f7da7bd35c6c9cafe271c153526e71810aa8b23e4288daed258f1fb",
+    "phase_b_parent_run_id": "f80ed9ccfa83424a912d97ec2d75f410",
+    "selected_name": "random_forest",
+    "selected_threshold": 0.5055435727995818,
+    "ensemble_threshold": 0.3755206888627402,
+    "isolation_forest_threshold": 0.5094867466313929,
+    "rule_or_parameters": {
+      "feature_thresholds": {
+        "error_rate": 0.16666666666666666,
+        "p95_latency_ms": 7492.5999999999985,
+        "rare_template_rate": 0.0
+      }
+    },
+    "source_artifact_uris": {
+      "selected_model": "runs:/546ba25a1948471aab145c064db2185f/selected_model",
+      "ensemble_model": "runs:/46e5f98bc85448a2b1d3ddf78cdd9124/voting_model",
+      "isolation_forest_model": "runs:/661e6172c02d41e8bbf5418b05ef521a/model"
+    },
+    "file_sha256": {
+      "selected_model/python_env.yaml": "88ba2ea15e4e319742df7663ae85a10bd9a9754d14c3237f66a81fee20d87d8b",
+      "selected_model/requirements.txt": "a2ddb2a2f447e630f2d950fdca2977803af9f463e5a271720d5bdf64fbbccea6",
+      "selected_model/MLmodel": "ea33f2df13f35a2a3b3b00686a3aa8f16bcb19a4cc42b1eb23c949d491e5ff0a",
+      "selected_model/python_model.pkl": "79f4d555bfede958852692cd3c8c22efce5248ef534b78dd52abd43780bb7b97",
+      "selected_model/registered_model_meta": "f06bbe4d97c5b1137e5360db0405ab9a5a9b98cdcb7a352a9f6f0d265431c408",
+      "selected_model/conda.yaml": "fffb02b8b5e5b159b9f18ce95684cb5816c91e89632a16567aadf9519de15c18",
+      "selected_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/treesMetadata/part-00000-fac7970f-ff4c-4553-a15f-f3ad7534858e-c000.snappy.parquet": "867a74580605121d70c8931e42971a34196a32b096fcbcffa41cd039a8e6f9ca",
+      "selected_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/treesMetadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "selected_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/treesMetadata/.part-00000-fac7970f-ff4c-4553-a15f-f3ad7534858e-c000.snappy.parquet.crc": "4489a8e1827586833f85b67001d81d6b32caa66100a6ab9d2912712e504697fa",
+      "selected_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/treesMetadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selected_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/data/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "selected_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/data/part-00000-e9ca61b0-3b2a-46aa-9648-4b8b0f7aac58-c000.snappy.parquet": "f4595a9619a69ec4d434ac2abda5e99e04e03d3649f2e1c489f6c7bc4c32756c",
+      "selected_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/data/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selected_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/data/.part-00000-e9ca61b0-3b2a-46aa-9648-4b8b0f7aac58-c000.snappy.parquet.crc": "81f17fb60d5696966bb13e396a833f80b94370369bd0790d53f574134cb6187c",
+      "selected_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/metadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "selected_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/metadata/.part-00000.crc": "31f549021f7835afc5825c5de78a3242f0b5581ff30c39f239d2937969c7ff51",
+      "selected_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/metadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selected_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/metadata/part-00000": "7cb47e80f5d1e73bd6af543002e4aadb16974dfc41d023a02bdfd8e1c6736085",
+      "selected_model/artifacts/random_forest/metadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "selected_model/artifacts/random_forest/metadata/.part-00000.crc": "77f97b308a63fd17fbbdcd8717d9ae638eaf580b1a393811f8f9c11e1b4c7037",
+      "selected_model/artifacts/random_forest/metadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selected_model/artifacts/random_forest/metadata/part-00000": "02b4eaabdec5c87680ac3e78bd6512b4e6a88c5f30be062b082ba5cdd57cbbf5",
+      "selected_model/code/training/train_ensemble.py": "078de83495185e5040e71e0a453a7627e5727ee35a7521c3acacf410e852e832",
+      "selected_model/code/training/metrics.py": "a536240260f10e349f09df6bb09689800b31b363c2e1ad6cd47db6cb8ed1c4c3",
+      "selected_model/code/training/baselines.py": "71ecd245b9dd2e49ed9c3c2499d59b9d8479609891e12aeec7ef664b7b7325a4",
+      "selected_model/code/training/ensemble.py": "094a7f5d888d20fa601d0272b397bfc432027387fedabcdf82be19e0348156a2",
+      "selected_model/code/training/splits.py": "fd523c4a9066f89aa9503f7e889e4702bbb5da929c5834f8beb34acd07aa329d",
+      "selected_model/code/training/evaluate.py": "8ffb6d560b1317903341830253415d9efcbb47d6ed3c8a99985a850faf7b1df2",
+      "selected_model/code/training/report.py": "d307994b8237d535bb5998e3b9815d2923753af6ea9c59c5f1b512ab60ccac01",
+      "selected_model/code/training/data.py": "36d9c5c2cb6a355a56e31aaf535eaafd732380c8347049eabb5c23b8ccb54518",
+      "selected_model/code/feature_engineering/build_training_data.py": "1e9de13f1aa15ecea550fe7ad237f237fc200b36226601c53c5cb8aa9bf75f88",
+      "selected_model/code/feature_engineering/features.py": "dce23b533da779c40337cfb0eb76f5e75f4911f9872086616349baf385f1f19b",
+      "selected_model/code/feature_engineering/spark.py": "d26f28f46dffaec1ef0b691cb1cf1a5a4d94c83ee609a7827bb2dff264efc633",
+      "selected_model/metadata/python_env.yaml": "88ba2ea15e4e319742df7663ae85a10bd9a9754d14c3237f66a81fee20d87d8b",
+      "selected_model/metadata/requirements.txt": "a2ddb2a2f447e630f2d950fdca2977803af9f463e5a271720d5bdf64fbbccea6",
+      "selected_model/metadata/MLmodel": "ea33f2df13f35a2a3b3b00686a3aa8f16bcb19a4cc42b1eb23c949d491e5ff0a",
+      "selected_model/metadata/conda.yaml": "fffb02b8b5e5b159b9f18ce95684cb5816c91e89632a16567aadf9519de15c18",
+      "isolation_forest_model/python_env.yaml": "88ba2ea15e4e319742df7663ae85a10bd9a9754d14c3237f66a81fee20d87d8b",
+      "isolation_forest_model/requirements.txt": "6a49e7825fd0594388817521b231f9338529aed2f966db412b4634adc6b9d1e4",
+      "isolation_forest_model/MLmodel": "884d6affc2e688137616e4d3183229d7b7a151a52d5b66f19dcaa005b7d3d153",
+      "isolation_forest_model/model.pkl": "0ecd42100dfce22b19d1a322d77abbdd13c77c6e73d1b175db2aa3b8a2f1df74",
+      "isolation_forest_model/conda.yaml": "f4502a7c6809ce34ef90818c44df05248f6d8417842b40ea0d0ad8f5881c7961",
+      "isolation_forest_model/metadata/python_env.yaml": "88ba2ea15e4e319742df7663ae85a10bd9a9754d14c3237f66a81fee20d87d8b",
+      "isolation_forest_model/metadata/requirements.txt": "6a49e7825fd0594388817521b231f9338529aed2f966db412b4634adc6b9d1e4",
+      "isolation_forest_model/metadata/MLmodel": "884d6affc2e688137616e4d3183229d7b7a151a52d5b66f19dcaa005b7d3d153",
+      "isolation_forest_model/metadata/conda.yaml": "f4502a7c6809ce34ef90818c44df05248f6d8417842b40ea0d0ad8f5881c7961",
+      "ensemble_model/python_env.yaml": "88ba2ea15e4e319742df7663ae85a10bd9a9754d14c3237f66a81fee20d87d8b",
+      "ensemble_model/requirements.txt": "a2ddb2a2f447e630f2d950fdca2977803af9f463e5a271720d5bdf64fbbccea6",
+      "ensemble_model/MLmodel": "3592df35f5223b169c4fe3039cf75319135cacc23b5677a79a003bf1e67535d0",
+      "ensemble_model/python_model.pkl": "01cee053c4a2c0dc4ba797c8b5997200af825d3f63f5c48dc66dd29e10674d98",
+      "ensemble_model/conda.yaml": "fffb02b8b5e5b159b9f18ce95684cb5816c91e89632a16567aadf9519de15c18",
+      "ensemble_model/artifacts/logistic_regression/stages/0_LogisticRegression_daa72e866b83/data/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "ensemble_model/artifacts/logistic_regression/stages/0_LogisticRegression_daa72e866b83/data/.part-00000-b890928d-9ee9-4f43-992a-fbaab88a7c88-c000.snappy.parquet.crc": "89f8ed1991f5cb5ffe4823cd424716a9eb10cc35bfd1df7805c3e61f03b6cebe",
+      "ensemble_model/artifacts/logistic_regression/stages/0_LogisticRegression_daa72e866b83/data/part-00000-b890928d-9ee9-4f43-992a-fbaab88a7c88-c000.snappy.parquet": "3560ce496804fce566967255b7a5a7ac9bbf6f9e00846ca3c89fa1121e76361e",
+      "ensemble_model/artifacts/logistic_regression/stages/0_LogisticRegression_daa72e866b83/data/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ensemble_model/artifacts/logistic_regression/stages/0_LogisticRegression_daa72e866b83/metadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "ensemble_model/artifacts/logistic_regression/stages/0_LogisticRegression_daa72e866b83/metadata/.part-00000.crc": "5221ec330d3446d58541eebd89256db9c285f0dde5d24f4b1e4bb0a7981d1c42",
+      "ensemble_model/artifacts/logistic_regression/stages/0_LogisticRegression_daa72e866b83/metadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ensemble_model/artifacts/logistic_regression/stages/0_LogisticRegression_daa72e866b83/metadata/part-00000": "151a22c638e7f28f346039760bedef05c417c5d5904d04469f83dca6278f0413",
+      "ensemble_model/artifacts/logistic_regression/metadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "ensemble_model/artifacts/logistic_regression/metadata/.part-00000.crc": "96e81066b56c9221034f30042aae123995ed991a993fd7abd2915691c869c17e",
+      "ensemble_model/artifacts/logistic_regression/metadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ensemble_model/artifacts/logistic_regression/metadata/part-00000": "266ba5466cf00499714525eafbf2d9f9b4c1130657ce4b21e3f0845a5641d2d5",
+      "ensemble_model/artifacts/gbt/stages/0_GBTClassifier_1222ade2825d/treesMetadata/part-00000-486d4339-9687-48cd-921b-887131aae64a-c000.snappy.parquet": "38cf8ef74e13476740849c7a90f313afadc21987ef813678a8b5ae10e957f1b0",
+      "ensemble_model/artifacts/gbt/stages/0_GBTClassifier_1222ade2825d/treesMetadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "ensemble_model/artifacts/gbt/stages/0_GBTClassifier_1222ade2825d/treesMetadata/.part-00000-486d4339-9687-48cd-921b-887131aae64a-c000.snappy.parquet.crc": "b042c3a8fcf5c51df4f4f09441ee4a0054b14aa0d0f82af04ba4b25cafb7f596",
+      "ensemble_model/artifacts/gbt/stages/0_GBTClassifier_1222ade2825d/treesMetadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ensemble_model/artifacts/gbt/stages/0_GBTClassifier_1222ade2825d/data/.part-00000-3453367b-c96e-4eb5-acbd-50fe27469ddb-c000.snappy.parquet.crc": "2b19cea7831b773949c9d4bb5c335dc49f4e168448313161900b09b86ffc3f4d",
+      "ensemble_model/artifacts/gbt/stages/0_GBTClassifier_1222ade2825d/data/part-00000-3453367b-c96e-4eb5-acbd-50fe27469ddb-c000.snappy.parquet": "3fab1f77d1b3f81fe89689e03e4309f7804679fd246e363a83c6ae201368e03a",
+      "ensemble_model/artifacts/gbt/stages/0_GBTClassifier_1222ade2825d/data/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "ensemble_model/artifacts/gbt/stages/0_GBTClassifier_1222ade2825d/data/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ensemble_model/artifacts/gbt/stages/0_GBTClassifier_1222ade2825d/metadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "ensemble_model/artifacts/gbt/stages/0_GBTClassifier_1222ade2825d/metadata/.part-00000.crc": "cf8a5a8254de8a2a39b8f08d5804e31b71d2090e94e0c1f9f620d2f8b931832b",
+      "ensemble_model/artifacts/gbt/stages/0_GBTClassifier_1222ade2825d/metadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ensemble_model/artifacts/gbt/stages/0_GBTClassifier_1222ade2825d/metadata/part-00000": "34a25ff1c7106b31bbddbe465e2d53b0cf5cd285599c14da388b54d8a06c98d0",
+      "ensemble_model/artifacts/gbt/metadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "ensemble_model/artifacts/gbt/metadata/.part-00000.crc": "37b9204a6508f5460d4b9b7c1181476b86cb1f9f51d1a9e92d8f8ea275e6b772",
+      "ensemble_model/artifacts/gbt/metadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ensemble_model/artifacts/gbt/metadata/part-00000": "d6d85de8f2ef3e05aba37baf495c511803f2805755aa6545c8ab95e3a8540a8b",
+      "ensemble_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/treesMetadata/part-00000-fac7970f-ff4c-4553-a15f-f3ad7534858e-c000.snappy.parquet": "867a74580605121d70c8931e42971a34196a32b096fcbcffa41cd039a8e6f9ca",
+      "ensemble_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/treesMetadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "ensemble_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/treesMetadata/.part-00000-fac7970f-ff4c-4553-a15f-f3ad7534858e-c000.snappy.parquet.crc": "4489a8e1827586833f85b67001d81d6b32caa66100a6ab9d2912712e504697fa",
+      "ensemble_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/treesMetadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ensemble_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/data/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "ensemble_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/data/part-00000-e9ca61b0-3b2a-46aa-9648-4b8b0f7aac58-c000.snappy.parquet": "f4595a9619a69ec4d434ac2abda5e99e04e03d3649f2e1c489f6c7bc4c32756c",
+      "ensemble_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/data/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ensemble_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/data/.part-00000-e9ca61b0-3b2a-46aa-9648-4b8b0f7aac58-c000.snappy.parquet.crc": "81f17fb60d5696966bb13e396a833f80b94370369bd0790d53f574134cb6187c",
+      "ensemble_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/metadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "ensemble_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/metadata/.part-00000.crc": "31f549021f7835afc5825c5de78a3242f0b5581ff30c39f239d2937969c7ff51",
+      "ensemble_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/metadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ensemble_model/artifacts/random_forest/stages/0_RandomForestClassifier_4430f33f8872/metadata/part-00000": "7cb47e80f5d1e73bd6af543002e4aadb16974dfc41d023a02bdfd8e1c6736085",
+      "ensemble_model/artifacts/random_forest/metadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+      "ensemble_model/artifacts/random_forest/metadata/.part-00000.crc": "77f97b308a63fd17fbbdcd8717d9ae638eaf580b1a393811f8f9c11e1b4c7037",
+      "ensemble_model/artifacts/random_forest/metadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ensemble_model/artifacts/random_forest/metadata/part-00000": "02b4eaabdec5c87680ac3e78bd6512b4e6a88c5f30be062b082ba5cdd57cbbf5",
+      "ensemble_model/code/training/train_ensemble.py": "078de83495185e5040e71e0a453a7627e5727ee35a7521c3acacf410e852e832",
+      "ensemble_model/code/training/metrics.py": "a536240260f10e349f09df6bb09689800b31b363c2e1ad6cd47db6cb8ed1c4c3",
+      "ensemble_model/code/training/baselines.py": "71ecd245b9dd2e49ed9c3c2499d59b9d8479609891e12aeec7ef664b7b7325a4",
+      "ensemble_model/code/training/ensemble.py": "094a7f5d888d20fa601d0272b397bfc432027387fedabcdf82be19e0348156a2",
+      "ensemble_model/code/training/splits.py": "fd523c4a9066f89aa9503f7e889e4702bbb5da929c5834f8beb34acd07aa329d",
+      "ensemble_model/code/training/evaluate.py": "8ffb6d560b1317903341830253415d9efcbb47d6ed3c8a99985a850faf7b1df2",
+      "ensemble_model/code/training/report.py": "d307994b8237d535bb5998e3b9815d2923753af6ea9c59c5f1b512ab60ccac01",
+      "ensemble_model/code/training/data.py": "36d9c5c2cb6a355a56e31aaf535eaafd732380c8347049eabb5c23b8ccb54518",
+      "ensemble_model/code/feature_engineering/build_training_data.py": "1e9de13f1aa15ecea550fe7ad237f237fc200b36226601c53c5cb8aa9bf75f88",
+      "ensemble_model/code/feature_engineering/features.py": "dce23b533da779c40337cfb0eb76f5e75f4911f9872086616349baf385f1f19b",
+      "ensemble_model/code/feature_engineering/spark.py": "d26f28f46dffaec1ef0b691cb1cf1a5a4d94c83ee609a7827bb2dff264efc633",
+      "ensemble_model/metadata/python_env.yaml": "88ba2ea15e4e319742df7663ae85a10bd9a9754d14c3237f66a81fee20d87d8b",
+      "ensemble_model/metadata/requirements.txt": "a2ddb2a2f447e630f2d950fdca2977803af9f463e5a271720d5bdf64fbbccea6",
+      "ensemble_model/metadata/MLmodel": "3592df35f5223b169c4fe3039cf75319135cacc23b5677a79a003bf1e67535d0",
+      "ensemble_model/metadata/conda.yaml": "fffb02b8b5e5b159b9f18ce95684cb5816c91e89632a16567aadf9519de15c18"
+    }
+  },
+  "provenance": {
+    "uv.lock": "70c5dde489d6ca3c8511fa986e516d4db389dc51bfd2f38a232e90d14ffcfb39",
+    "docker/docker-compose.yml": "301ee4d3aa52e9b8fd8786d2be5b215f871c2e047af708dc140390baf6644632",
+    "docker/Dockerfile.runtime": "602d6c74e3aa72dcb5f467dceeb39997617d6b6199e1e7ed999a0e881a3e53db",
+    "docker/requirements.lock": "85d558d0fda73560450ab9eb5d20f8bc2197411ba86a51bfe5ff2ec559712e14",
+    "streaming_inference/bootstrap.py": "0ea3c73a48a03e1a79eb96d247f2519d97fe235687dc281d2e2cbef6a3310d8a",
+    "streaming_inference/common.py": "bc590b0cbedfb6c749b5da8bd08dafa27ef0075746f6ae10f2de6e7e76b5456d",
+    "streaming_inference/experiment.py": "ede0c2d83766896c7ca10dfb4404298b54a8bbde4b874ce6b9292c2d12c7ec61",
+    "streaming_inference/report.py": "fa421543a88ffc8a9a6ec4d2aecceb7f9d1369943454c2fcbaa7e5ca9fcf6d2d",
+    "streaming_inference/streaming_pipeline_infer.py": "9e6c938c13dfda6a406f980b9b514e492134adae22f8492fa9c6a75b8d6dfdb7",
+    "streaming_inference/streaming_pipeline_verify.py": "d63b79afcc79713e3bcf9b26b314d24138a428b925b66fbcf1b658141a7a55f5",
+    "feature_engineering/features.py": "4be68f46b3ff4fc3f613f5c333dbc77479405a7c97da954e2f623de7777d836d",
+    "dashboard/app.py": "68035ac14c921569fac9c9b6364df6a76ae63775661ac77bb692329245478bdb"
+  }
+}

@@ -1,6 +1,6 @@
-# Phase D manifest validation result
+# Manifest validation result
 
-Generated from `results/manifests_validation.json` (2026-12-07T10:45:19.905884+00:00).
+Generated from `results/manifests_validation.json` (2026-12-07T13:36:48.532236+00:00).
 
 Passed 7 Helm lint/template profiles and strict local schemas for 28 Kubernetes documents across those profiles and the plain manifests. Repeated profile resources are counted separately. The eksctl ClusterConfig passed its separate configuration schema.
 
@@ -33,4 +33,4 @@ Not exercised:
 - KEDA/HPA scaling under load
 - Kafka delivery, model bootstrap, PVC provisioning, IAM/IRSA, S3 or Postgres
 
-See [Phase D](../docs/PHASE_D.md) and the [reference EKS runbook](../docs/EKS_DEPLOYMENT.md) for runtime gaps and reproduction.
+See [manifest validation](../docs/manifest-validation.md) and the [reference EKS runbook](../docs/EKS_DEPLOYMENT.md) for runtime gaps and reproduction.

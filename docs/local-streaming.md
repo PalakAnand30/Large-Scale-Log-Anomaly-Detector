@@ -1,18 +1,18 @@
-# Phase C: reproduce and interpret the local streaming run
+# Local streaming measurements
 
-This phase runs Kafka, MLflow, Spark inference, the dashboard, and the paced
+The local stack runs Kafka, MLflow, Spark inference, the dashboard, and the paced
 producer/collector in Docker Compose on the local Mac. It creates no AWS resources,
 installs no cluster tools, and does not execute the EKS runbook.
 
 Measured results are generated in `results/streaming_report.md`; full evidence and
-experiment settings are in `results/streaming_metrics.json`. Phase B models and
+experiment settings are in `results/streaming_metrics.json`. Offline-trained models and
 validation-selected thresholds remain frozen. No model is fitted or tuned online.
 
 ## Run locally
 
-Prerequisites: Docker Desktop running, and Phase B's measured artifacts available
+Prerequisites: Docker Desktop running, and the offline model artifacts available
 in the local `mlruns/` store. If cloning into a fresh machine/folder, reproduce
-Phase A/B first; large datasets/model stores are intentionally not in Git.
+the dataset and offline evaluation first; large datasets/model stores are intentionally not in Git.
 
 ```bash
 make setup
@@ -20,7 +20,7 @@ make up
 make stream-demo
 ```
 
-`make up` verifies/exports the frozen Phase B models, builds the digest-pinned arm64
+`make up` verifies/exports the frozen Offline-trained models, builds the digest-pinned arm64
 runtime, and starts this project's stack. `make stream-demo` runs the automated
 end-to-end smoke check: paced events → Kafka → shared Spark windows → frozen
 MLflow models → broker-timestamped results → independent ground-truth checks and
@@ -34,7 +34,9 @@ Run the full primary measurement and load stages explicitly:
 
 ```bash
 docker compose -f docker/docker-compose.yml -p log-anomaly run --rm runner \
-  python -m streaming_inference.streaming_pipeline_verify --mode primary
+  python -m streaming_inference.streaming_pipeline_verify --mode primary \
+  --rate 50 --duration 600 --seed 2026 \
+  --anomaly-prob 0.00011408346303826989
 
 docker compose -f docker/docker-compose.yml -p log-anomaly run --rm runner \
   python -m streaming_inference.streaming_pipeline_verify --mode load --rate 1000 --duration 90 --seed 777
@@ -45,18 +47,21 @@ docker compose -f docker/docker-compose.yml -p log-anomaly run --rm runner \
 docker compose -f docker/docker-compose.yml -p log-anomaly run --rm runner \
   python -m streaming_inference.streaming_pipeline_verify --mode load --rate 3000 --duration 90 --seed 779
 
-bash scripts/local_env.sh python -m scripts.capture_phase_c
+bash scripts/local_env.sh python -m scripts.capture_streaming
 bash scripts/local_env.sh python -m streaming_inference.report
 make lint
 make test
-bash scripts/local_env.sh python -m scripts.verify_phase_c
-bash scripts/local_env.sh python -m scripts.publish_phase_c_evidence
+bash scripts/local_env.sh python -m scripts.verify_streaming_evidence
+bash scripts/local_env.sh python -m scripts.publish_streaming_evidence
 make down
 ```
 
 The primary uses seed 2026, 50 events/s for 600 seconds (30,000 events), and a
-burst-start probability of 0.002 per normal-state event. These are predeclared
-measurement settings, not tuned model parameters. Load stages use the same model,
+burst-start probability of 0.00011408346303826989 per normal-state event. The probability is selected by the stationary renewal-model expectation in
+`results/stream_prevalence_plan.json` to match the offline test positive-window rate
+in expectation. Actual single-seed prevalence and partial-window behavior are measured,
+not assumed to match. Models and thresholds are unchanged. The earlier 0.002 capture
+is preserved in `results/earlier_streaming_metrics.json` and its original raw run directory. Load stages use the same model,
 feature, watermark, trigger and admission settings. They need their own drain time.
 Raw files and partial/failed probe attempts are retained under `results/streaming/`.
 The final report selects the completed primary and lists all attempts; failed
@@ -101,7 +106,7 @@ phases. It does not delete unrelated containers/images or persistent volumes.
    Both selected and ensemble aliases resolve to the imported frozen artifacts.
 3. Pinned SQLAlchemy 2.0.36: the previously resolved version removed an internal API
    imported by MLflow 2.14.1's SQL backend. Phase B used the file store and did not
-   exercise that backend. `results/phase_b_environment.lock` preserves the actual
+   exercise that backend. `results/offline_environment.lock` preserves the actual
    historical fit lock, while Phase C records its own current runtime lock.
 4. Replaced the old unconstrained/mutable Compose setup with verified arm64 images,
    limits, localhost-only exposed ports, topic/model bootstrap and health checks.
@@ -155,7 +160,7 @@ median/p95 delays condition on detection. Edge bursts reflect the captured event
 interval, which may stop before a random burst's intended full duration.
 
 Online/offline comparisons use the exact same frozen models but different datasets.
-The offline generator ran at 2 events/s; primary production runs at 50. Burst
+The offline generator ran at 2 events/s; primary production runs at 50 with a lower burst-start probability chosen before the rerun. Burst
 length is still 20–60 events, so its duration in seconds and prevalence of any-event
 window labels change sharply. High online positive prevalence can make an
 always-positive detector look strong. Read the saved prevalence and baseline
@@ -184,7 +189,7 @@ MLflow server. Spark batch progress and resource samples are retained alongside
 these files. Large files remain ignored; small manifests, measured summaries,
 validation output, charts and screenshots are tracked.
 
-`scripts/verify_phase_c.py` checks file hashes, regenerated seeded payload fields,
+`scripts/verify_streaming_evidence.py` checks file hashes, regenerated seeded payload fields,
 acknowledgement identities, independent ground-truth counts, scikit-learn precision/
 recall/F1, broker-derived latency quantiles, frozen model hashes, replay equivalence,
 PNG integrity and the final JUnit result. It runs after screenshots/report generation.
@@ -194,11 +199,10 @@ Chrome profile, with no changes to the user's browser profile. They show the rea
 saved primary dashboard and MLflow run; they are not mockups. If regenerating
 manually, open the filtered primary dashboard and the primary run ID recorded in
 `streaming_metrics.json`, wait for data/metrics to load, then save full-window PNGs
-at least 1000×600 into `docs/images/phase_c_dashboard.png` and
-`docs/images/phase_c_mlflow.png`.
+at least 1000×600 into `docs/images/earlier_dashboard.png` and
+`docs/images/earlier_mlflow.png`.
 
-Phase D remains local manifest validation only. Ask before installing helm, kind
-or kubeconform; do not provision or deploy to AWS.
+Kubernetes artifacts are validated locally only; no AWS deployment is part of this project.
 
 
 ## Script entry points added in this phase
@@ -213,8 +217,8 @@ or kubeconform; do not provision or deploy to AWS.
 | `streaming_inference/report.py` | Saved-data tables, always-positive reference, latency and load charts. |
 | `scripts/run_load_tests.sh` | The three fixed sequential load stages and their exit statuses. |
 | `scripts/monitor_docker.py` | Scoped container resource sampling, tolerant of completed one-off containers. |
-| `scripts/capture_phase_c.py` | Actual dashboard/MLflow screenshots in isolated headless Chrome profiles. |
-| `scripts/verify_phase_c.py` | Independent evidence, metric, latency, artifact, screenshot and JUnit checks. |
-| `scripts/publish_phase_c_evidence.py` | Attach final reports and limitations to the existing local measurement run. |
+| `scripts/capture_streaming.py` | Actual dashboard/MLflow screenshots in isolated headless Chrome profiles. |
+| `scripts/verify_streaming_evidence.py` | Independent evidence, metric, latency, artifact, screenshot and JUnit checks. |
+| `scripts/publish_streaming_evidence.py` | Attach final reports and limitations to the existing local measurement run. |
 | `scripts/stop_local_stack.py` / `make down` | Stop only this project, retain volumes, verify stopped state and save shutdown evidence. |
 | `tests/test_streaming.py` | Append output, group isolation, schema stability, dedup/readiness, latency truth, lag criterion and callback identity regressions. |

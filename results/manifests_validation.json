@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T10:45:19.905884+00:00",
+  "generated_at": "2026-12-07T13:36:48.532236+00:00",
   "scope": "local static validation only",
   "cluster_accessed": false,
   "deployed": false,
@@ -690,7 +690,7 @@
     "helm/spark-streaming/templates/rbac.yaml": "3a003b51e83b8c259553b2c504014569c69fa62ce2668c38d9ecb0156d837b4f",
     "helm/spark-streaming/templates/sparkapplication.yaml": "5e24e3422397f4ad0444ff8492cb046c344e6e3d7ddb397ca3a11aa4b2112ae3",
     "helm/spark-streaming/values.yaml": "f2024d31c3df7b2f7c7a57aaf6542679fd064ddd166ac6595c852faff5e75ac3",
-    "scripts/validate_manifests.py": "b30e7085496784cf2012ee32f15811577022ef94b82fd24e4559da9bf0b4c57b"
+    "scripts/validate_manifests.py": "745d9b68b385b7a0931ba89e45311daf30197fb4c1f3e0747aa432cf31007d3e"
   },
   "total_validated_documents": 28,
   "not_exercised": [
@@ -702,7 +702,7 @@
     "Kafka delivery, model bootstrap, PVC provisioning, IAM/IRSA, S3 or Postgres"
   ],
   "saved_test_suite": {
-    "path": "results/phase_d_tests.xml",
+    "path": "results/manifest_tests.xml",
     "sha256": "f792d4889778229fb173bfeeb998ac518dce4396e533efa37753c4523f43ba12",
     "summary": {
       "name": "pytest",

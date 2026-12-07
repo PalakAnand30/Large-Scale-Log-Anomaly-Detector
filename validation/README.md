@@ -18,7 +18,7 @@ Kubernetes API resource. Its cloud-side semantics and supported EKS versions are
 checked. No schema or tool download is needed during `make validate-manifests`.
 
 Tool versions and official archive checksums are in `tool_versions.json`. Installing
-them is a separate explicit step requiring permission under specification Phase D.2:
+them is a separate explicit setup step:
 
 ```bash
 bash scripts/local_env.sh python -m scripts.setup_manifest_tools

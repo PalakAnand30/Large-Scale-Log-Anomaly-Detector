@@ -102,7 +102,7 @@ def test_manifest_matches_saved_events_and_spark_table(spark, tmp_path):
     assert manifest["number_of_windows"] == len(rows)
     assert manifest["positive_rate"] == sum(row.label for row in rows) / len(rows)
     assert json.loads((output / "manifest.json").read_text()) == manifest
-    assert json.loads((results / "phase_a_metrics.json").read_text())["dataset"] == manifest
+    assert json.loads((results / "dataset_metrics.json").read_text())["dataset"] == manifest
     assert manifest["spark_config"]["driver_memory"] == "1g"
 
 

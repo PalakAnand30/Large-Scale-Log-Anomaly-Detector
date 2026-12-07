@@ -1,5 +1,20 @@
 # Changelog
 
+## Presentation, hygiene and lower-prevalence primary — 2026-12-07
+
+- Ran exactly one new fixed-seed local primary stream with the original models,
+  thresholds, rate, duration and resource limits. Chose the lower burst-start probability
+  from a documented pre-run window-prevalence expectation; reported actual prevalence.
+- Preserved the earlier high-prevalence run, its raw evidence and screenshots; made the
+  completed new capture primary and showed always-positive references for both.
+- Reworked generated headlines around Random Forest, unseen-type failures and exact
+  replay/laptop load findings; applied readable detector names and concise rounding.
+- Renamed phase-named artifacts by purpose with a migration/hash record, archived the
+  original specification, removed the root diagram PNG, and added Apache-2.0 licensing.
+- Updated reproduction paths and CI wording, regenerated plain-English CV bullets,
+  verified measured evidence and model integrity, and stopped the local stack.
+- No AWS, retraining/threshold tuning, additional live run/load stage or push.
+
 ## Phase E — 2026-12-07
 
 - Replaced the legacy README with generated saved-evidence headlines, full uncertainty/

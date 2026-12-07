@@ -18,7 +18,7 @@ def main():
     args = parser.parse_args()
     defaults = {
         "smoke": (10, 40, 915, 0.02),
-        "primary": (50, 600, 2026, 0.002),
+        "primary": (50, 600, 2026, 0.00011408346303826989),
         "load": (1000, 90, 777, 0.002),
     }
     rate, duration, seed, probability = defaults[args.mode]

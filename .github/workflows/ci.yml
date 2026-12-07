@@ -29,7 +29,7 @@ jobs:
           cache-dependency-glob: uv.lock
       - name: Pinned Python, dependencies and project-local Java
         run: make setup
-      # Explicit CI setup is authorized by the Phase E workflow. Never installed by make setup.
+      # Install validators separately from the Python/Java environment.
       - name: Pinned project-local Helm and kubeconform
         run: bash scripts/local_env.sh python -m scripts.setup_manifest_tools
       - name: Lint and generated publication freshness

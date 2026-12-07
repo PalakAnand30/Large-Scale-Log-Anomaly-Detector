@@ -3,31 +3,29 @@
   "primary_windows_verified": 315,
   "seeded_payload_fields_reproduced": true,
   "kafka_acknowledgement_identities_verified": true,
-  "saved_evidence_file_hashes_verified": 30,
+  "saved_evidence_file_hashes_verified": 35,
   "metrics_verified_against_sklearn": true,
   "latency_quantiles_recomputed_from_broker_timestamps": true,
   "batch_replay_prediction_equivalence_verified": true,
   "frozen_model_file_hashes_verified": true,
   "provenance_hashes_verified": true,
   "screenshots": {
-    "phase_c_dashboard.png": {
+    "primary_dashboard.png": {
       "width": 1500,
       "height": 1100,
-      "sha256": "5d2126d6091354930d328132fe3965f278a8f867bd2cae8978f01de608ac0208"
+      "sha256": "f0fd443952a1d152bd1b6cefbd6c334728f763c9a01fd1e2e236fbc37f5f2b04"
     },
-    "phase_c_mlflow.png": {
+    "primary_mlflow.png": {
       "width": 1500,
       "height": 1100,
-      "sha256": "527c55519fa11595932c95061151a61584bb1ba11f2eb42cb9ab1325e571789e"
+      "sha256": "8c8411217f7a374a8ce58645b8578ed4b69828940ad0d4b1f843b97b4ee46ad8"
     }
   },
   "tests": {
-    "tests": 34,
+    "tests": 53,
     "failures": 0,
     "errors": 0,
     "skipped": 0
   },
-  "pytest_seconds": 21.512,
-  "project_shutdown_verified": true,
-  "ruff_lint_and_format_output": "bash scripts/local_env.sh ruff check .\nAll checks passed!\nbash scripts/local_env.sh ruff format --check .\n36 files already formatted\n"
+  "pytest_seconds": 22.032
 }

@@ -74,7 +74,7 @@ Offline burst delay is from burst start to the end of the first flagged containi
 
 {{STREAM_METHOD}}
 
-Models and validation thresholds were frozen. Online and offline data differ in seed and rate; burst duration is measured in events, so the distribution and positive-window prevalence change. Scores are not a controlled estimate of serving improvements.
+Models and validation thresholds were frozen. Online and offline data differ in seed, rate and burst-start probability; burst duration is measured in events, so matching window prevalence does not make the feature distributions identical.
 
 {{STREAM_TABLE}}
 
@@ -84,7 +84,11 @@ Models and validation thresholds were frozen. Online and offline data differ in 
 
 {{LATENCY_AND_REPLAY}}
 
-### Short load stages and resources
+### Earlier live capture
+
+{{EARLIER_COMPARISON}}
+
+### Earlier short load stages and resources
 
 {{LOAD_TABLE}}
 
@@ -106,21 +110,23 @@ make stream-demo
 make down
 ```
 
-`make stream-demo` is an automated end-to-end smoke check; it is separate from the primary and load measurements. [The streaming runbook](docs/PHASE_C.md) gives their commands and evidence collection. `make down` stops only this project and retains persistent volumes. `make plots` regenerates detailed charts/reports when the ignored predictions/raw logs and local MLflow store are available.
+`make stream-demo` is an automated end-to-end smoke check; it is separate from the primary and load measurements. [The streaming runbook](docs/local-streaming.md) gives their commands and evidence collection. `make down` stops only this project and retains persistent volumes. `make plots` regenerates detailed charts/reports when the ignored predictions/raw logs and local MLflow store are available.
 
 ### Manifest checks and CI
 
 {{MANIFEST_AND_CI}}
 
-The workflow uses read-only repository permissions, immutable action revisions, pinned dependencies/tools and a tiny real offline generation/train/evaluate/MLflow roundtrip. It starts no Docker stack, Kubernetes cluster or AWS resource. The smoke has independent metric and loaded-artifact checks; its scores are never publication inputs. Hosted GitHub Actions has not been executed here because no push was authorized.
+CI runs on every push and pull request. The workflow uses read-only repository permissions, immutable action revisions, pinned dependencies/tools and a tiny real offline generation/train/evaluate/MLflow roundtrip. It starts no Docker stack, Kubernetes cluster or AWS resource. The smoke has independent metric and loaded-artifact checks; its scores are never publication inputs.
 
 ## Actual local captures
 
 The screenshots show the measured local services, not mockups. The dashboard shows the primary stream; MLflow shows its recorded metrics. The model and measurement run identities are saved in [streaming evidence](results/streaming_metrics.json).
 
-![Actual primary-run dashboard](docs/images/phase_c_dashboard.png)
+![Actual primary-run dashboard](docs/images/primary_dashboard.png)
 
-![Actual primary-run MLflow metrics](docs/images/phase_c_mlflow.png)
+![Actual primary-run MLflow metrics](docs/images/primary_mlflow.png)
+
+The [earlier dashboard](docs/images/earlier_dashboard.png) and [earlier MLflow capture](docs/images/earlier_mlflow.png) are retained for the previous high-prevalence run.
 
 ![Chronological precision–recall curves](results/charts/precision_recall.png)
 
@@ -130,7 +136,7 @@ The screenshots show the measured local services, not mockups. The dashboard sho
 
 - All logs and labels are synthetic. Injected error, latency and rare-template signals overlap directly with measured features; real-log generalisation is unproven.
 - Sliding windows are correlated. Temporal purging and block bootstrap address known overlap, but one generated offline dataset and one primary live seed do not establish robust external validity.
-- Any-event window labels and event-count burst durations strongly affect prevalence. The majority-label task is separate, and the live always-positive reference is nearly as strong as the top live baseline.
+- Any-event window labels and event-count burst durations strongly affect prevalence. The majority-label task is separate. The earlier high-prevalence capture made always-positive nearly match the top baseline; the new primary reports its own always-positive reference.
 - Held-out-type recall is weak despite strong familiar-type scores. High AP on a held-out type does not repair poor recall at the validation-frozen decision threshold.
 - Kafka result writes are at least once. Deterministic keys and deduplication protect observed counts; this is not an exactly-once or failure-recovery claim.
 - Burst hits mean a flagged window overlaps the burst, not causal attribution. Delays condition on detection. No online confidence interval, multi-seed live study or production latency/capacity claim is made.
@@ -139,6 +145,8 @@ The screenshots show the measured local services, not mockups. The dashboard sho
 
 ## Documentation and attribution
 
-[Phase A](docs/PHASE_A.md) · [Phase B](docs/PHASE_B.md) · [Phase C](docs/PHASE_C.md) · [Phase D](docs/PHASE_D.md) · [Phase E](docs/PHASE_E.md) · [implementation record](docs/IMPLEMENTATION_PLAN.md) · [generated CV bullets](results/cv_bullets.md) · [changelog](CHANGELOG.md).
+[Dataset generation](docs/dataset-generation.md) · [Offline evaluation](docs/offline-evaluation.md) · [Local streaming](docs/local-streaming.md) · [Manifest validation](docs/manifest-validation.md) · [Publication and CI](docs/publication-and-ci.md) · [Implementation record](docs/IMPLEMENTATION_PLAN.md) · [Generated CV bullets](results/cv_bullets.md) · [Changelog](CHANGELOG.md).
+
+Licensed under [{{LICENSE}}](LICENSE).
 
 Built with AI-assisted coding (OpenAI Codex); design, evaluation choices and review by me.

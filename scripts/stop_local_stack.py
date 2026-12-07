@@ -27,7 +27,7 @@ def main():
         "persistent_volumes_removed": False,
         "command_scope": "docker compose project log-anomaly only",
     }
-    Path("results/phase_c_shutdown.json").write_text(json.dumps(result, indent=2) + "\n")
+    Path("results/stack_shutdown.json").write_text(json.dumps(result, indent=2) + "\n")
     status_path = state_dir / "status.json"
     if status_path.exists():
         status = json.loads(status_path.read_text())

@@ -18,5 +18,7 @@
   "dataset_sha256": "ec2d3bfb9f7da7bd35c6c9cafe271c153526e71810aa8b23e4288daed258f1fb",
   "training_performed": false,
   "containers_started": false,
-  "cloud_commands_run": false
+  "cloud_commands_run": false,
+  "historical_revision": "4c16d93c73feb133326dc501fa9c04ab8f2f599a",
+  "renamed_paths": "results/artifact_renames.json"
 }

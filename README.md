@@ -3,7 +3,9 @@
 
 A reproducible synthetic-log experiment using Kafka, Spark Structured Streaming, Spark MLlib, MLflow and Flask, measured on a local Apple Silicon laptop.
 
-**Chronological offline test:** ensemble F1 **0.900596** versus **0.816195** for **isolation_forest**, the strongest baseline selected on validation (combined static OR rule: **0.771823**). The validation-selected random forest scored **0.908177**. With each type excluded from training and validation, ensemble target-only recall fell to **0.002439** for latency and **0.003650** for rare-template bursts. Strong familiar-type scores do not establish novel-anomaly detection.
+- **Random Forest performed best on validation.** On the chronological test set, its F1 was **0.908**, versus **0.816** for Isolation Forest and **0.772** for the combined threshold rule.
+- **Unfamiliar anomalies were mostly missed.** Random Forest recall was only **0.002** for held-out latency spikes and **0.004** for held-out rare-template bursts; the ensemble also had near-zero recall.
+- **The live and batch paths matched exactly.** Replaying the same input produced **0** detector-flag differences. The highest tested stable laptop load was **2000 events/s** for **90s**; this is a short local test, not production capacity.
 
 All reported figures below are generated from saved evidence by `make report`; `make reports-check` detects stale output. [Metric sources and hashes](results/publication_provenance.json), [offline details](results/offline_report.md), [streaming details](results/streaming_report.md), and [current checkpoint](PROGRESS.md) make the findings reviewable.
 
@@ -40,24 +42,24 @@ EKS/KEDA are **manifests and a deployment runbook for EKS, validated locally; no
 
 ## Offline evaluation
 
-Seed **42**, **200,000** events at **2 events/s**, yielding **50,010** service windows. Windows last **30 seconds** and slide every **10 seconds**. Training/validation/test rows: **29,995 / 9,975 / 9,990**, with an actual minimum **30-second** gap between window intervals, before fitting. Any-event positive windows: **15.292941%** overall; test **1,599 / 9,990**. Labels and anomaly metadata are excluded from the **7** model features. CIs use **1,000** replicates of **300-second** blocks at **95%** confidence.
+Seed **42**, **200,000** events at **2 events/s**, yielding **50,010** service windows. Windows last **30 seconds** and slide every **10 seconds**. Training/validation/test rows: **29,995 / 9,975 / 9,990**, with an actual minimum **30-second** gap between window intervals, before fitting. Any-event positive windows: **15.293%** overall; test **1,599 / 9,990**. Labels and anomaly metadata are excluded from the **7** model features. CIs use **1,000** replicates of **300-second** blocks at **95%** confidence.
 
 PR-AUC is average precision. Intervals below are anomaly-class confidence intervals from whole time blocks, with all services sampled together. Thresholds, baselines and model selection use validation only; the test set does not select the winner.
 
 | Detector | Precision [CI] | Recall [CI] | F1 [CI] | PR-AUC [CI] | ROC-AUC [CI] |
 |---|---|---|---|---|---|
-| logistic_regression | 0.918938 [0.891266, 0.941582] | 0.801126 [0.774698, 0.824230] | 0.855997 [0.835542, 0.874536] | 0.917684 [0.900577, 0.931857] | 0.963133 [0.955941, 0.969610] |
-| random_forest | 0.978339 [0.967547, 0.986889] | 0.847405 [0.814257, 0.876776] | 0.908177 [0.887398, 0.925773] | 0.940304 [0.925578, 0.952957] | 0.966322 [0.958101, 0.974058] |
-| gbt | 0.953665 [0.936744, 0.966391] | 0.862414 [0.831954, 0.890586] | 0.905747 [0.884976, 0.922979] | 0.936336 [0.921456, 0.949833] | 0.968159 [0.960930, 0.975186] |
-| ensemble | 0.957717 [0.944852, 0.968422] | 0.849906 [0.822834, 0.876361] | 0.900596 [0.882128, 0.916698] | 0.939895 [0.924902, 0.952580] | 0.968683 [0.961037, 0.975517] |
-| rule_error_rate | 0.819562 [0.750434, 0.866673] | 0.303940 [0.216366, 0.393553] | 0.443431 [0.338474, 0.538039] | 0.452841 [0.364431, 0.537169] | 0.655320 [0.595951, 0.716586] |
-| rule_p95_latency_ms | 0.488251 [0.410142, 0.554404] | 0.584740 [0.502819, 0.671215] | 0.532157 [0.457628, 0.596361] | 0.481162 [0.400730, 0.561281] | 0.772464 [0.721217, 0.826965] |
-| rule_rare_template_rate | 1.000000 [1.000000, 1.000000] | 0.331457 [0.231976, 0.424326] | 0.497886 [0.376592, 0.595827] | 0.438464 [0.343448, 0.522855] | 0.665729 [0.615988, 0.712163] |
-| rule_or | 0.836988 [0.788798, 0.876468] | 0.716073 [0.668128, 0.763275] | 0.771823 [0.728597, 0.809142] | 0.747526 [0.696967, 0.791498] | 0.852322 [0.826746, 0.876883] |
-| rolling_zscore | 0.489807 [0.413605, 0.561144] | 0.555972 [0.474039, 0.643378] | 0.520797 [0.449822, 0.585717] | 0.389723 [0.310865, 0.476009] | 0.763766 [0.712525, 0.816357] |
-| isolation_forest | 0.839392 [0.799834, 0.870153] | 0.794246 [0.765734, 0.818848] | 0.816195 [0.788170, 0.839375] | 0.887212 [0.862604, 0.906342] | 0.954604 [0.947221, 0.961522] |
+| Logistic Regression | 0.919 [0.891, 0.942] | 0.801 [0.775, 0.824] | 0.856 [0.836, 0.875] | 0.918 [0.901, 0.932] | 0.963 [0.956, 0.970] |
+| Random Forest | 0.978 [0.968, 0.987] | 0.847 [0.814, 0.877] | 0.908 [0.887, 0.926] | 0.940 [0.926, 0.953] | 0.966 [0.958, 0.974] |
+| Gradient-Boosted Trees | 0.954 [0.937, 0.966] | 0.862 [0.832, 0.891] | 0.906 [0.885, 0.923] | 0.936 [0.921, 0.950] | 0.968 [0.961, 0.975] |
+| Soft-voting ensemble | 0.958 [0.945, 0.968] | 0.850 [0.823, 0.876] | 0.901 [0.882, 0.917] | 0.940 [0.925, 0.953] | 0.969 [0.961, 0.976] |
+| Error-rate threshold | 0.820 [0.750, 0.867] | 0.304 [0.216, 0.394] | 0.443 [0.338, 0.538] | 0.453 [0.364, 0.537] | 0.655 [0.596, 0.717] |
+| Latency threshold | 0.488 [0.410, 0.554] | 0.585 [0.503, 0.671] | 0.532 [0.458, 0.596] | 0.481 [0.401, 0.561] | 0.772 [0.721, 0.827] |
+| Rare-template threshold | 1.000 [1.000, 1.000] | 0.331 [0.232, 0.424] | 0.498 [0.377, 0.596] | 0.438 [0.343, 0.523] | 0.666 [0.616, 0.712] |
+| Combined threshold rule | 0.837 [0.789, 0.876] | 0.716 [0.668, 0.763] | 0.772 [0.729, 0.809] | 0.748 [0.697, 0.791] | 0.852 [0.827, 0.877] |
+| Rolling z-score | 0.490 [0.414, 0.561] | 0.556 [0.474, 0.643] | 0.521 [0.450, 0.586] | 0.390 [0.311, 0.476] | 0.764 [0.713, 0.816] |
+| Isolation Forest | 0.839 [0.800, 0.870] | 0.794 [0.766, 0.819] | 0.816 [0.788, 0.839] | 0.887 [0.863, 0.906] | 0.955 [0.947, 0.962] |
 
-Validation F1: **random_forest 0.907124**, **ensemble 0.901253**, **isolation_forest 0.801573**. The strict validation improvement policy registered **random_forest** as `log-anomaly-selected@validated`. Local serving also imports the actual voting artifact as `log-anomaly-ensemble@evaluated`; neither alias is called production.
+Validation F1: **Random Forest 0.907**, **ensemble 0.901**, **Isolation Forest 0.802**. The strict validation improvement policy registered **Random Forest** as `log-anomaly-selected@validated`. Local serving also imports the actual voting artifact as `log-anomaly-ensemble@evaluated`; neither alias is called production.
 
 ### Held-out anomaly types
 
@@ -65,99 +67,114 @@ Each target type is absent from **both training and validation**; the test inter
 
 | Held-out type | Detector | Overall F1 [CI] | Target recall [CI] | Target PR-AUC [CI] |
 |---|---|---|---|---|
-| error_spike | random_forest | 0.832727 [0.785055, 0.875508] | 0.344710 [0.296027, 0.390811] | 0.741775 [0.672470, 0.792372] |
-| error_spike | ensemble | 0.745882 [0.663517, 0.820970] | 0.025597 [0.012048, 0.041584] | 0.574604 [0.480129, 0.647345] |
-| error_spike | rule_or | 0.743819 [0.701057, 0.780641] | 0.552901 [0.505761, 0.596553] | 0.536339 [0.475381, 0.582212] |
-| latency_spike | random_forest | 0.740855 [0.676690, 0.794641] | 0.002439 [0.000000, 0.008237] | 0.578398 [0.475605, 0.659012] |
-| latency_spike | ensemble | 0.742923 [0.679511, 0.795832] | 0.002439 [0.000000, 0.008237] | 0.427585 [0.328270, 0.522763] |
-| latency_spike | rule_or | 0.740235 [0.676169, 0.792000] | 0.002439 [0.000000, 0.008237] | 0.046607 [0.029698, 0.065288] |
-| rare_template_burst | random_forest | 0.698061 [0.618368, 0.770011] | 0.003650 [0.000000, 0.008719] | 0.121862 [0.081605, 0.167525] |
-| rare_template_burst | ensemble | 0.689270 [0.609331, 0.761132] | 0.003650 [0.000000, 0.008719] | 0.091491 [0.060968, 0.125872] |
-| rare_template_burst | isolation_forest | 0.614340 [0.549388, 0.670763] | 0.082117 [0.058420, 0.108896] | 0.107224 [0.070761, 0.151323] |
+| Error spikes | Random Forest | 0.833 [0.785, 0.876] | 0.345 [0.296, 0.391] | 0.742 [0.672, 0.792] |
+| Error spikes | Soft-voting ensemble | 0.746 [0.664, 0.821] | 0.026 [0.012, 0.042] | 0.575 [0.480, 0.647] |
+| Error spikes | Combined threshold rule | 0.744 [0.701, 0.781] | 0.553 [0.506, 0.597] | 0.536 [0.475, 0.582] |
+| Latency spikes | Random Forest | 0.741 [0.677, 0.795] | 0.002 [0.000, 0.008] | 0.578 [0.476, 0.659] |
+| Latency spikes | Soft-voting ensemble | 0.743 [0.680, 0.796] | 0.002 [0.000, 0.008] | 0.428 [0.328, 0.523] |
+| Latency spikes | Combined threshold rule | 0.740 [0.676, 0.792] | 0.002 [0.000, 0.008] | 0.047 [0.030, 0.065] |
+| Rare-template bursts | Random Forest | 0.698 [0.618, 0.770] | 0.004 [0.000, 0.009] | 0.122 [0.082, 0.168] |
+| Rare-template bursts | Soft-voting ensemble | 0.689 [0.609, 0.761] | 0.004 [0.000, 0.009] | 0.091 [0.061, 0.126] |
+| Rare-template bursts | Isolation Forest | 0.614 [0.549, 0.671] | 0.082 [0.058, 0.109] | 0.107 [0.071, 0.151] |
 
 ### Label sensitivity and detection delay
 
-The primary label is anomalous if **any event** in a service/window is anomalous. The stricter task uses **at least 50%** anomalous events, with positive-window prevalence **6.582683%**. Models and thresholds are refitted/retuned on the same chronological cohorts for this separate task.
+The primary label is anomalous if **any event** in a service/window is anomalous. The stricter task uses **at least 50%** anomalous events, with positive-window prevalence **6.583%**. Models and thresholds are refitted/retuned on the same chronological cohorts for this separate task.
 
 | Detector | Majority-label F1 [CI] | Majority-label PR-AUC [CI] |
 |---|---|---|
-| logistic_regression | 0.804109 [0.770066, 0.830913] | 0.886239 [0.852231, 0.909996] |
-| random_forest | 0.814864 [0.785338, 0.838918] | 0.873916 [0.838900, 0.900566] |
-| gbt | 0.804200 [0.773810, 0.830301] | 0.873639 [0.841662, 0.897436] |
-| ensemble | 0.810886 [0.775925, 0.838831] | 0.891561 [0.860473, 0.913954] |
-| rule_error_rate | 0.481973 [0.367352, 0.573932] | 0.405077 [0.294432, 0.512593] |
-| rule_p95_latency_ms | 0.401449 [0.340189, 0.452383] | 0.299518 [0.236809, 0.366020] |
-| rule_rare_template_rate | 0.438563 [0.336368, 0.516129] | 0.357256 [0.262654, 0.449331] |
-| rule_or | 0.663283 [0.594111, 0.717951] | 0.764663 [0.707916, 0.802706] |
-| rolling_zscore | 0.441901 [0.338349, 0.522116] | 0.245373 [0.176886, 0.316316] |
-| isolation_forest | 0.733662 [0.693664, 0.766454] | 0.742825 [0.678091, 0.797408] |
+| Logistic Regression | 0.804 [0.770, 0.831] | 0.886 [0.852, 0.910] |
+| Random Forest | 0.815 [0.785, 0.839] | 0.874 [0.839, 0.901] |
+| Gradient-Boosted Trees | 0.804 [0.774, 0.830] | 0.874 [0.842, 0.897] |
+| Soft-voting ensemble | 0.811 [0.776, 0.839] | 0.892 [0.860, 0.914] |
+| Error-rate threshold | 0.482 [0.367, 0.574] | 0.405 [0.294, 0.513] |
+| Latency threshold | 0.401 [0.340, 0.452] | 0.300 [0.237, 0.366] |
+| Rare-template threshold | 0.439 [0.336, 0.516] | 0.357 [0.263, 0.449] |
+| Combined threshold rule | 0.663 [0.594, 0.718] | 0.765 [0.708, 0.803] |
+| Rolling z-score | 0.442 [0.338, 0.522] | 0.245 [0.177, 0.316] |
+| Isolation Forest | 0.734 [0.694, 0.766] | 0.743 [0.678, 0.797] |
 
 Offline burst delay is from burst start to the end of the first flagged containing window. It is a closed-window availability proxy, not live processing latency. Quantiles condition on detection; misses remain explicit.
 
 | Detector | Detected / eligible bursts | Median delay s | p95 delay s |
 |---|---|---|---|
-| random_forest | 74 / 74 | 5.500000 | 11.200000 |
-| ensemble | 74 / 74 | 5.500000 | 11.200000 |
-| isolation_forest | 74 / 74 | 5.750000 | 11.850000 |
-| rule_or | 73 / 74 | 7.000000 | 12.900000 |
+| Random Forest | 74 / 74 | 5.5 | 11.2 |
+| Soft-voting ensemble | 74 / 74 | 5.5 | 11.2 |
+| Isolation Forest | 74 / 74 | 5.8 | 11.8 |
+| Combined threshold rule | 73 / 74 | 7.0 | 12.9 |
 
 ### Legacy random-split leakage diagnostic
 
-The old random split placed **9,847 / 9,865 (99.817537%)** test windows in temporal overlap with training. Controls use matched train fractions and fixed **0.5** thresholds. Different test composition makes this a diagnostic, not a causal inflation estimate. Positive deltas favor random splitting; negative deltas do not. Inflation was not uniform.
+The old random split placed **9,847 / 9,865 (99.818%)** test windows in temporal overlap with training. Controls use matched train fractions and fixed **0.5** thresholds. Different test composition makes this a diagnostic, not a causal inflation estimate. Positive deltas favor random splitting; negative deltas do not. Inflation was not uniform.
 
 | Model | Chronological F1 | Random-split F1 | F1 delta | PR-AUC delta |
 |---|---|---|---|---|
-| logistic_regression | 0.825569 | 0.810624 | -0.014945 | -0.004503 |
-| random_forest | 0.908908 | 0.914043 | +0.005136 | +0.008408 |
-| gbt | 0.904987 | 0.912553 | +0.007566 | +0.006756 |
-| ensemble | 0.899288 | 0.898032 | -0.001256 | +0.005448 |
+| Logistic Regression | 0.826 | 0.811 | -0.015 | -0.005 |
+| Random Forest | 0.909 | 0.914 | +0.005 | +0.008 |
+| Gradient-Boosted Trees | 0.905 | 0.913 | +0.008 | +0.007 |
+| Soft-voting ensemble | 0.899 | 0.898 | -0.001 | +0.005 |
 
 ## Measured local streaming
 
-Primary seed **2026**, target **50 events/s** for **600 seconds**: **30,000** acknowledged/consumed events and **315 / 315** finalized windows. Missing windows: **0**; truth/count mismatches: **0**; duplicate result messages: **0**. Achieved offered rate **49.999979 events/s**; steady offset-based source processing **50.009072 events/s**.
+Primary seed **2026**, target **50 events/s** for **600 seconds**: **30,000** acknowledged/consumed events and **315 / 315** finalized windows. Missing windows: **0**; truth/count mismatches: **0**; duplicate result messages: **0**. Achieved offered rate **50 events/s**; steady offset-based source processing **50 events/s**.
 
-Models and validation thresholds were frozen. Online and offline data differ in seed and rate; burst duration is measured in events, so the distribution and positive-window prevalence change. Scores are not a controlled estimate of serving improvements.
+Models and validation thresholds were frozen. Online and offline data differ in seed, rate and burst-start probability; burst duration is measured in events, so matching window prevalence does not make the feature distributions identical.
 
 | Detector | Online precision | Online recall | Online F1 | Offline F1 |
 |---|---|---|---|---|
-| random_forest | 1.000000 | 0.661972 | 0.796610 | 0.908177 |
-| ensemble | 1.000000 | 0.661972 | 0.796610 | 0.900596 |
-| isolation_forest | 0.917763 | 0.982394 | 0.948980 | 0.816195 |
-| rule_or | 1.000000 | 0.647887 | 0.786325 | 0.771823 |
+| Random Forest | 1.000 | 0.611 | 0.759 | 0.908 |
+| Soft-voting ensemble | 1.000 | 0.593 | 0.744 | 0.901 |
+| Isolation Forest | 0.193 | 0.981 | 0.323 | 0.816 |
+| Combined threshold rule | 1.000 | 0.593 | 0.744 | 0.772 |
+| Always positive (reference) | 0.171 | 1.000 | 0.293 | — |
 
-**Prevalence warning:** **90.158730%** of primary windows were positive. Always-positive precision/recall/F1 is **0.901587 / 1.000000 / 0.948247**, nearly matching Isolation Forest F1 **0.948980**. That high live baseline score is weak evidence of anomaly discrimination. No live retuning was performed.
+**Class balance:** **17.143%** of primary windows were positive. Always-positive precision/recall/F1 is **0.171 / 1.000 / 0.293**, shown alongside the detectors rather than treated as detection skill. No live retuning was performed.
 
 | Detector | Detected / observed bursts | Median delay s | p95 delay s |
 |---|---|---|---|
-| random_forest | 45 / 49 | 25.496444 | 34.154234 |
-| ensemble | 45 / 49 | 25.496444 | 34.154234 |
-| isolation_forest | 49 / 49 | 24.732056 | 30.057682 |
-| rule_or | 45 / 49 | 25.496444 | 34.154234 |
+| Random Forest | 4 / 4 | 34.4 | 45.4 |
+| Soft-voting ensemble | 3 / 4 | 30.4 | 37.6 |
+| Isolation Forest | 4 / 4 | 27.4 | 30.1 |
+| Combined threshold rule | 3 / 4 | 30.4 | 37.6 |
 
-Event timestamp → earliest finalized containing result at Kafka broker LogAppendTime: **p50 25.627278s; p95 30.130775s**, covering **30,000 / 30,000** events. This includes window, watermark, trigger and processing waits, not model-only inference. Trigger **10s**, watermark **5s**, admission cap **20,000 offsets/trigger**. Exact captured-input batch replay matched **315** windows, with maximum feature difference **0** and **0** detector flag differences.
+Event timestamp → earliest finalized containing result at Kafka broker LogAppendTime: **p50 25.8s; p95 30.3s**, covering **30,000 / 30,000** events. This includes window, watermark, trigger and processing waits, not model-only inference. Trigger **10s**, watermark **5s**, admission cap **20,000 offsets/trigger**. Exact captured-input batch replay matched **315** windows, with maximum feature difference **0** and **0** detector flag differences.
 
-### Short load stages and resources
+### Earlier live capture
+
+The earlier capture used burst-start probability **0.002** and had **90.159%** positive windows. Its high Isolation Forest F1 (**0.949**) nearly matched always-positive (**0.948**). [Earlier metrics](results/earlier_streaming_metrics.json) and its raw capture remain preserved.
+
+| Earlier run detector | Precision | Recall | F1 |
+|---|---|---|---|
+| Random Forest | 1.000 | 0.662 | 0.797 |
+| Soft-voting ensemble | 1.000 | 0.662 | 0.797 |
+| Isolation Forest | 0.918 | 0.982 | 0.949 |
+| Combined threshold rule | 1.000 | 0.648 | 0.786 |
+| Always positive (reference) | 0.902 | 1.000 | 0.948 |
+
+For the new primary, the pre-run [renewal-model calculation](results/stream_prevalence_plan.json) chose probability **1.141e-04** to target the offline test's **16.006%** positive-window rate. Expected full-window prevalence was **16.006%**; the measured rate is **17.143%**. The expectation assumes a stationary burst process and full windows; a finite seed, initial normal state and boundary windows can differ. The probability was chosen before the one new live run, without outcome-based reselection. Seed, rate, duration, models and thresholds stayed fixed.
+
+### Earlier short load stages and resources
 
 | Target events/s | Duration s | Source processing events/s | Lag envelope growth events/s | Stable |
 |---|---|---|---|---|
-| 1000 | 90 | 1000.615585 | 1.662857 | True |
-| 2000 | 90 | 2000.898164 | 4.020000 | True |
-| 3000 | 90 | 2015.684525 | 1003.722857 | False |
+| 1000 | 90 | 1001 | 2 | True |
+| 2000 | 90 | 2001 | 4 | True |
+| 3000 | 90 | 2016 | 1004 | False |
 
 Highest **tested stable** target: **2000 events/s for 90s**, on the stated laptop/configuration. The highest stage grew lag and then drained fully. Stability criterion: achieved offered rate >=95% of target and lag minimum-envelope growth <=5% of target; warm-up excluded: **30s**. These short admission-limited stages are not an exact hardware maximum or production capacity.
 
-Measured host: **Apple M5**, **16 GiB** RAM; Docker VM allocation **7.748142 GiB**. Spark driver/executor heap settings **1g / 1g**, master **local[2]**. Container limits:
+Measured host: **Apple M5**, **16 GiB** RAM; Docker VM allocation **7.748 GiB**. Spark driver/executor heap settings **1g / 1g**, master **local[2]**. Container limits:
 
 | Container | Memory limit GiB | CPU limit |
 |---|---|---|
 | runner | 1.5 | 2 |
-| dashboard | 0.25 | 0.5 |
 | spark-streaming-infer | 2 | 2 |
+| dashboard | 0.25 | 0.5 |
 | bootstrap | 0.5 | 1 |
 | mlflow | 0.75 | 1 |
 | kafka | 1 | 1.5 |
 
-Maximum sampled total container working set **2.665734 GiB** across **117** samples; not instantaneous peak or whole-host usage.
+Maximum sampled total container working set **2.698 GiB** across **176** samples; not instantaneous peak or whole-host usage.
 
 ## Reproduce locally
 
@@ -171,7 +188,7 @@ make lint
 make test
 ```
 
-Helm-dependent tests require the separate approved validator setup below; they skip explicitly when those binaries are absent. For a complete new local offline experiment:
+Helm-dependent tests require the separate validator setup below; they skip explicitly when those binaries are absent. For a complete new local offline experiment:
 
 ```bash
 make data
@@ -191,11 +208,11 @@ make stream-demo
 make down
 ```
 
-`make stream-demo` is an automated end-to-end smoke check; it is separate from the primary and load measurements. [The streaming runbook](docs/PHASE_C.md) gives their commands and evidence collection. `make down` stops only this project and retains persistent volumes. `make plots` regenerates detailed charts/reports when the ignored predictions/raw logs and local MLflow store are available.
+`make stream-demo` is an automated end-to-end smoke check; it is separate from the primary and load measurements. [The streaming runbook](docs/local-streaming.md) gives their commands and evidence collection. `make down` stops only this project and retains persistent volumes. `make plots` regenerates detailed charts/reports when the ignored predictions/raw logs and local MLflow store are available.
 
 ### Manifest checks and CI
 
-The spec requires permission before installing Helm/kubeconform/kind. After approval, install the pinned binaries into ignored `.tools/bin` and validate offline:
+Install the pinned Helm and kubeconform binaries into ignored `.tools/bin` and validate offline:
 
 ```bash
 bash scripts/local_env.sh python -m scripts.setup_manifest_tools
@@ -203,17 +220,19 @@ make validate-manifests
 make ci-smoke
 ```
 
-Saved validation passed **7** Helm lint/template profiles and **28** Kubernetes documents (profile repeats count separately), plus the separate eksctl configuration schema. [Scope and pins](docs/PHASE_D.md). [CI](.github/workflows/ci.yml) has a **9-minute** job timeout. This bounds execution; it is not a measured hosted-run duration.
+Saved validation passed **7** Helm lint/template profiles and **28** Kubernetes documents (profile repeats count separately), plus the separate eksctl configuration schema. [Scope and pins](docs/manifest-validation.md). [CI](.github/workflows/ci.yml) has a **9-minute** job timeout. This bounds execution; it is not a measured hosted-run duration.
 
-The workflow uses read-only repository permissions, immutable action revisions, pinned dependencies/tools and a tiny real offline generation/train/evaluate/MLflow roundtrip. It starts no Docker stack, Kubernetes cluster or AWS resource. The smoke has independent metric and loaded-artifact checks; its scores are never publication inputs. Hosted GitHub Actions has not been executed here because no push was authorized.
+CI runs on every push and pull request. The workflow uses read-only repository permissions, immutable action revisions, pinned dependencies/tools and a tiny real offline generation/train/evaluate/MLflow roundtrip. It starts no Docker stack, Kubernetes cluster or AWS resource. The smoke has independent metric and loaded-artifact checks; its scores are never publication inputs.
 
 ## Actual local captures
 
 The screenshots show the measured local services, not mockups. The dashboard shows the primary stream; MLflow shows its recorded metrics. The model and measurement run identities are saved in [streaming evidence](results/streaming_metrics.json).
 
-![Actual primary-run dashboard](docs/images/phase_c_dashboard.png)
+![Actual primary-run dashboard](docs/images/primary_dashboard.png)
 
-![Actual primary-run MLflow metrics](docs/images/phase_c_mlflow.png)
+![Actual primary-run MLflow metrics](docs/images/primary_mlflow.png)
+
+The [earlier dashboard](docs/images/earlier_dashboard.png) and [earlier MLflow capture](docs/images/earlier_mlflow.png) are retained for the previous high-prevalence run.
 
 ![Chronological precision–recall curves](results/charts/precision_recall.png)
 
@@ -223,7 +242,7 @@ The screenshots show the measured local services, not mockups. The dashboard sho
 
 - All logs and labels are synthetic. Injected error, latency and rare-template signals overlap directly with measured features; real-log generalisation is unproven.
 - Sliding windows are correlated. Temporal purging and block bootstrap address known overlap, but one generated offline dataset and one primary live seed do not establish robust external validity.
-- Any-event window labels and event-count burst durations strongly affect prevalence. The majority-label task is separate, and the live always-positive reference is nearly as strong as the top live baseline.
+- Any-event window labels and event-count burst durations strongly affect prevalence. The majority-label task is separate. The earlier high-prevalence capture made always-positive nearly match the top baseline; the new primary reports its own always-positive reference.
 - Held-out-type recall is weak despite strong familiar-type scores. High AP on a held-out type does not repair poor recall at the validation-frozen decision threshold.
 - Kafka result writes are at least once. Deterministic keys and deduplication protect observed counts; this is not an exactly-once or failure-recovery claim.
 - Burst hits mean a flagged window overlaps the burst, not causal attribution. Delays condition on detection. No online confidence interval, multi-seed live study or production latency/capacity claim is made.
@@ -232,6 +251,8 @@ The screenshots show the measured local services, not mockups. The dashboard sho
 
 ## Documentation and attribution
 
-[Phase A](docs/PHASE_A.md) · [Phase B](docs/PHASE_B.md) · [Phase C](docs/PHASE_C.md) · [Phase D](docs/PHASE_D.md) · [Phase E](docs/PHASE_E.md) · [implementation record](docs/IMPLEMENTATION_PLAN.md) · [generated CV bullets](results/cv_bullets.md) · [changelog](CHANGELOG.md).
+[Dataset generation](docs/dataset-generation.md) · [Offline evaluation](docs/offline-evaluation.md) · [Local streaming](docs/local-streaming.md) · [Manifest validation](docs/manifest-validation.md) · [Publication and CI](docs/publication-and-ci.md) · [Implementation record](docs/IMPLEMENTATION_PLAN.md) · [Generated CV bullets](results/cv_bullets.md) · [Changelog](CHANGELOG.md).
+
+Licensed under [Apache-2.0](LICENSE).
 
 Built with AI-assisted coding (OpenAI Codex); design, evaluation choices and review by me.

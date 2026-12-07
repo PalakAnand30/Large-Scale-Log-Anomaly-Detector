@@ -30,7 +30,12 @@ def main():
     assert primary["manifest"]["duration_seconds"] == 600
     assert primary["manifest"]["target_events_per_second"] == 50
     verified_files = 0
-    for run in [primary, *metrics["load_tests"], *metrics["smoke_checks"]]:
+    for run in [
+        primary,
+        *metrics.get("earlier_primary_runs", []),
+        *metrics["load_tests"],
+        *metrics["smoke_checks"],
+    ]:
         for item in run["evidence_files"].values():
             assert digest(mapped_path(item["path"])) == item["sha256"]
             verified_files += 1
@@ -102,7 +107,7 @@ def main():
     for path, expected in metrics["provenance"].items():
         assert digest(Path(path)) == expected, path
     screenshot_info = {}
-    for name in ("phase_c_dashboard.png", "phase_c_mlflow.png"):
+    for name in ("primary_dashboard.png", "primary_mlflow.png"):
         path = Path("docs/images") / name
         with Image.open(path) as picture:
             picture.verify()
@@ -113,7 +118,7 @@ def main():
                 "height": picture.height,
                 "sha256": digest(path),
             }
-    suite = ET.parse("results/phase_c_tests.xml").getroot().find("testsuite")
+    suite = ET.parse("results/unit_tests.xml").getroot().find("testsuite")
     tests = {key: int(suite.attrib[key]) for key in ("tests", "failures", "errors", "skipped")}
     assert tests["failures"] == tests["errors"] == tests["skipped"] == 0
     result = {
@@ -131,7 +136,7 @@ def main():
         "tests": tests,
         "pytest_seconds": float(suite.attrib["time"]),
     }
-    write_json("results/phase_c_validation.json", result)
+    write_json("results/streaming_validation.json", result)
     print(json.dumps(result, indent=2))
 
 

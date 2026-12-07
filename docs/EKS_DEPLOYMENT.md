@@ -2,17 +2,17 @@
 
 This repository contains manifests and a deployment runbook for EKS. Phase D checks
 rendering and schemas locally; it does not contact Kubernetes or AWS. See
-[Phase D](PHASE_D.md) and the generated [validation evidence](../results/manifests_validation.json)
+[Phase D](manifest-validation.md) and the generated [validation evidence](../results/manifests_validation.json)
 for the exact scope and versions. No EKS/KEDA deployment or autoscaling result is claimed.
 
-The measured implementation is the [local Docker stack](PHASE_C.md). The manifests
+The measured implementation is the [local Docker stack](local-streaming.md). The manifests
 below require further integration work before a cluster deployment. This runbook is a
 future deployment checklist, not a tested sequence of commands. Do not run `eksctl`,
 `kubectl apply`, `helm install`, registry pushes or AWS commands during this workflow.
 
 ## Local validation
 
-After the separately approved project-local validator setup:
+After the project-local validator setup:
 
 ```bash
 make validate-manifests

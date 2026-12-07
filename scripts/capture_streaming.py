@@ -23,9 +23,9 @@ def main():
     )
     chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
     captures = [
-        ("phase_c_dashboard.png", "http://127.0.0.1:8080/?run_id=" + primary["manifest"]["run_id"]),
+        ("primary_dashboard.png", "http://127.0.0.1:8080/?run_id=" + primary["manifest"]["run_id"]),
         (
-            "phase_c_mlflow.png",
+            "primary_mlflow.png",
             f"http://127.0.0.1:5050/#/experiments/{experiment_id}/runs/" + primary["mlflow_run_id"],
         ),
     ]

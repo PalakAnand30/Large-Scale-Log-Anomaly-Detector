@@ -1,4 +1,4 @@
-"""Generate the Phase C report, comparisons and charts only from saved run evidence."""
+"""Generate local streaming comparisons and charts only from saved run evidence."""
 
 import hashlib
 import json
@@ -87,6 +87,12 @@ def render_report():
         "schema_version": 1,
         "always_positive_reference": always_positive,
         "primary": primary,
+        "earlier_primary_runs": [
+            run for run in primaries if run["manifest"]["run_id"] != primary["manifest"]["run_id"]
+        ],
+        "prevalence_plan": json.loads(Path("results/stream_prevalence_plan.json").read_text())
+        if Path("results/stream_prevalence_plan.json").exists()
+        else None,
         "load_tests": loads,
         "smoke_checks": smoke,
         "attempts": attempts,
@@ -122,7 +128,7 @@ def render_report():
     write_json("results/streaming_metrics.json", output)
     latency = primary["event_to_first_final_result_latency"]
     lines = [
-        "# Phase C measured local streaming results",
+        "# Measured local streaming results",
         "",
         "Generated from saved producer, acknowledgement, broker-timestamped result, Spark progress and lag evidence.",
         "",
@@ -156,13 +162,17 @@ def render_report():
     lines += [
         "",
         f"An always-positive detector would have F1 **{always_positive['f1']:.6f}** on this capture. "
-        "Compare that reference before interpreting the high Isolation Forest score as detection skill. "
+        "Compare that reference with every detector before interpreting a score as detection skill. "
         "This is a post-measurement sanity calculation, not a retuned detector or a selection change.",
         "",
         f"Online positive-window rate: **{primary['positive_window_rate']:.6%}**. "
         'The offline data used a different seed and a lower event rate. Burst duration is still measured in events, '
         'so at the higher live rate bursts are shorter and feature/window distributions change. '
         'These tables compare different synthetic distributions, not repeated samples of an identical task.',
+        f"The primary burst-start probability is **{primary['manifest']['anomaly_probability_per_normal_state_event']:.6g}** per normal-state event. "
+        "Its pre-run expectation and assumptions are saved in `results/stream_prevalence_plan.json`. "
+        "The earlier high-prevalence capture is retained in `results/earlier_streaming_metrics.json` "
+        "and in `earlier_primary_runs`; it is not the current primary.",
         "",
         "## Latency and detection delay",
         "",
@@ -198,7 +208,7 @@ def render_report():
         f"Maximum feature differences: `{replay['maximum_absolute_feature_differences']}`.",
         f"Prediction flag differences: `{replay['prediction_flag_differences']}`.",
         "",
-        "The models and validation-selected thresholds were frozen from Phase B. No online tuning or retraining was performed.",
+        "The models and validation-selected thresholds were frozen from the original offline evaluation. No online tuning or retraining was performed.",
         "",
         "## Short local load tests",
         "",

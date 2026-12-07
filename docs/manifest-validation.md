@@ -1,24 +1,20 @@
-# Phase D — local manifest validation only
+# Manifest validation
 
-Phase D provides a repeatable static validation path and fixes manifest defects found
+Local validation provides a repeatable static validation path and fixes manifest defects found
 while reviewing it. The generated [validation report](../results/manifests_validation.json)
 is the source for actual outcomes; the [generated summary](../results/manifests_report.md)
 contains the passed profile/document counts and saved test results. This document
 makes no cluster runtime claim.
 
-The user approved the project-local installation on 2026-12-07; both binaries were
-installed and all profile/schema/regression checks passed. No kind cluster was created.
-
 ## Reproduce
 
-The specification requires asking before installing Helm, kubeconform or kind. The
-explicit installer is separate from `make setup` and validation; run it only after
-permission. It downloads Helm 3.16.4 and kubeconform 0.6.7 into ignored `.tools/bin`,
-checks pinned official archive SHA-256 values, and installs no system packages.
+The explicit installer is separate from `make setup`. It downloads Helm 3.16.4 and
+kubeconform 0.6.7 into ignored `.tools/bin`, checks pinned official archive SHA-256
+values, and installs no system packages.
 Darwin arm64 and Linux arm64/amd64 archives are pinned in `validation/tool_versions.json`.
 
 ```bash
-bash scripts/local_env.sh python -m scripts.setup_manifest_tools  # only after approval
+bash scripts/local_env.sh python -m scripts.setup_manifest_tools
 make validate-manifests
 make lint
 make test
@@ -62,5 +58,4 @@ bootstrap/checkpoint mounts are absent, placeholder images are unpublished, and 
 IAM/IRSA, Postgres/S3, storage/controller integration and delivery semantics are untested.
 A passing schema establishes shape and selected references, not deployment readiness.
 
-Phase E still owns the full README rewrite, CI and CV bullets. Stop after Phase D's
-local commit; do not push or start Phase E without the user's instruction.
+See [publication and CI](publication-and-ci.md) for generated documentation and automated checks.

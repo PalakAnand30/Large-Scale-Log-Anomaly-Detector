@@ -14,7 +14,7 @@ lint:
 	$(RUN) ruff format --check .
 test:
 	mkdir -p results
-	$(RUN) pytest --junitxml=results/phase_e_tests.xml
+	$(RUN) pytest --junitxml=results/unit_tests.xml
 
 ci-smoke:
 	$(RUN) python -m scripts.ci_smoke

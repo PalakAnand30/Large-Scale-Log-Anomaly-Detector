@@ -1,6 +1,6 @@
-# Reproduce Phase A locally
+# Dataset generation
 
-Only setup, offline data generation, and feature tests are available in this phase.
+This runbook covers reproducible local data generation and feature tests.
 See `AUDIT.md` for script inventory, dataset choices and issues deferred to later
 phases, and `../PROGRESS.md` for the current checkpoint.
 
@@ -11,7 +11,7 @@ make setup
 make lint
 make test
 make data
-bash scripts/local_env.sh python -m scripts.phase_a_report
+bash scripts/local_env.sh python -m scripts.dataset_report
 ```
 
 Setup uses the installed `uv` CLI, curl, tar and shasum. It creates `.venv/` with
@@ -31,11 +31,11 @@ make data N_EVENTS=200000 SEED=42 ANOMALY_PROB=0.002 EVENT_RATE=2
 These settings are recorded in `data/manifest.json`. Raw events live at
 `data/raw_logs/synthetic_logs.jsonl`; the service/window feature table is
 `data/window_features.parquet`. Both large outputs are git-ignored. The manifest
-and `results/phase_a_metrics.json` hold actual measured counts and timings.
-`python -m scripts.phase_a_report` (through the local environment wrapper) checks the raw SHA-256 against saved evidence and prints the results.
+and `results/dataset_metrics.json` hold actual measured counts and timings.
+`python -m scripts.dataset_report` (through the local environment wrapper) checks the raw SHA-256 against saved evidence and prints the results.
 Regenerating the dataset overwrites these outputs; it never trains a model.
 
-`make test` now saves `results/phase_b_tests.xml`; the original Phase A XML is retained as historical evidence. The suite uses small fixtures,
+`make test` saves `results/unit_tests.xml`; earlier dataset/offline XML files are retained as historical evidence. The suite uses small fixtures,
 including a real file-backed Spark stream processed in multiple microbatches;
 Kafka is not needed. The live producer's event payloads are checked against the
 offline generator with a fake Kafka client, not a running broker. Spark binds
